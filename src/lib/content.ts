@@ -1,21 +1,22 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { publicClient } from "@/lib/supabase/public";
 import type { ArticleCardData } from "@/components/cards";
+import { photos } from "@/lib/photos";
 
 const storageUrl = (bucket: string, path?: string | null) =>
   path ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${bucket}/${path}` : null;
 
 // Placeholders shown until the client publishes real items in the CMS.
 const PLACEHOLDER_POSTS: ArticleCardData[] = [
-  { href: "/blog", meta: "Medical Tourism · 5 min read", title: "Planning medical treatment abroad: a practical checklist" },
-  { href: "/blog", meta: "Digital Health · 6 min read", title: "Moving from paper records to an EMR" },
-  { href: "/blog", meta: "Healthcare Consulting · 4 min read", title: "Building a stronger healthcare workforce" },
+  { href: "/blog", meta: "Medical Tourism · 5 min read", title: "Planning medical treatment abroad: a practical checklist", photo: photos.posts[0] },
+  { href: "/blog", meta: "Digital Health · 6 min read", title: "Moving from paper records to an EMR", photo: photos.posts[1] },
+  { href: "/blog", meta: "Healthcare Consulting · 4 min read", title: "Building a stronger healthcare workforce", photo: photos.posts[2] },
 ];
 
 const PLACEHOLDER_PROJECTS: ArticleCardData[] = [
-  { href: "/projects", meta: "Healthcare Consulting · Project", title: "Project name and short outcome, to be confirmed by Momentum" },
-  { href: "/projects", meta: "Digital Health Software · Project", title: "Project name and short outcome, to be confirmed by Momentum" },
-  { href: "/projects", meta: "Health Media Management · Project", title: "Project name and short outcome, to be confirmed by Momentum" },
+  { href: "/projects", meta: "Healthcare Consulting · Project", title: "Project name and short outcome, to be confirmed by Momentum", photo: photos.projects[0] },
+  { href: "/projects", meta: "Digital Health Software · Project", title: "Project name and short outcome, to be confirmed by Momentum", photo: photos.projects[1] },
+  { href: "/projects", meta: "Health Media Management · Project", title: "Project name and short outcome, to be confirmed by Momentum", photo: photos.projects[2] },
 ];
 
 export async function getLatestPosts(limit = 3): Promise<ArticleCardData[]> {

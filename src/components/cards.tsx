@@ -2,7 +2,8 @@ import Link from "next/link";
 import { ArrowRight, Layers } from "lucide-react";
 import { accentClasses, type Product, type Service } from "@/lib/site";
 import { ProductSymbol } from "./ProductSymbol";
-import { ImagePlaceholder } from "./ui";
+import { ImagePlaceholder, Photo } from "./ui";
+import type { PhotoRef } from "@/lib/photos";
 
 export function ServiceCard({ service }: { service: Service }) {
   const a = accentClasses[service.accent];
@@ -45,6 +46,7 @@ export type ArticleCardData = {
   title: string;
   image?: string | null;
   imageAlt?: string | null;
+  photo?: PhotoRef;
 };
 
 export function ArticleCard({ item }: { item: ArticleCardData }) {
@@ -58,6 +60,8 @@ export function ArticleCard({ item }: { item: ArticleCardData }) {
           className="aspect-[16/10] w-full rounded-[var(--radius-card)] object-cover"
           loading="lazy"
         />
+      ) : item.photo ? (
+        <Photo photo={item.photo} className="aspect-[16/10] w-full" sizes="(min-width: 768px) 384px, 100vw" />
       ) : (
         <ImagePlaceholder label="Article image" className="aspect-[16/10] w-full" />
       )}

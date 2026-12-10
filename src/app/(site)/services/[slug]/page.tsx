@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { PageIntro } from "@/components/PageIntro";
+import { Photo } from "@/components/ui";
+import { photos } from "@/lib/photos";
 import { ComingNext } from "@/components/ComingNext";
 import { consultingPages, servicePages } from "@/lib/pages";
 import { services } from "@/lib/site";
@@ -32,7 +34,11 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
         intro={page.intro}
         crumbs={[{ label: "Services", href: "/services" }, { label: page.title }]}
         primary={{ label: "Talk to our team", href: "/contact" }}
-      />
+      >
+        {photos.services[slug] && (
+          <Photo photo={photos.services[slug]} priority className="aspect-[4/3] w-full md:aspect-[1200/480]" />
+        )}
+      </PageIntro>
       {service?.children && (
         <section className="section">
           <div className="container-site grid gap-5 md:grid-cols-2">

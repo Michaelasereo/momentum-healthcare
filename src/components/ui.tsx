@@ -1,4 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
+import { pexels, type PhotoRef } from "@/lib/photos";
 import { ArrowRight, ImageIcon } from "lucide-react";
 
 type ButtonProps = {
@@ -81,6 +83,25 @@ export function ImagePlaceholder({
     >
       <ImageIcon className="size-5 opacity-60" aria-hidden />
       <span className="px-4">{label}</span>
+    </div>
+  );
+}
+
+/** Photograph with rounded corners; uses placeholder stock until the CMS provides one. */
+export function Photo({
+  photo,
+  className = "",
+  sizes = "(min-width: 1024px) 1200px, 100vw",
+  priority = false,
+}: {
+  photo: PhotoRef;
+  className?: string;
+  sizes?: string;
+  priority?: boolean;
+}) {
+  return (
+    <div className={`relative overflow-hidden rounded-[var(--radius-card)] bg-placeholder ${className}`}>
+      <Image src={pexels(photo.id)} alt={photo.alt} fill sizes={sizes} priority={priority} className="object-cover" />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArticleCard, ProductItem, ServiceCard } from "@/components/cards";
-import { Button, Eyebrow, ImagePlaceholder, SectionHeading } from "@/components/ui";
+import { Button, Eyebrow, Photo, SectionHeading } from "@/components/ui";
+import { photos } from "@/lib/photos";
 import { getFeaturedProjects, getLatestPosts } from "@/lib/content";
 import { products, services } from "@/lib/site";
 
@@ -35,10 +36,7 @@ export default async function HomePage() {
               </Button>
             </div>
           </div>
-          <ImagePlaceholder
-            label="Hero image: Momentum team with healthcare partners"
-            className="aspect-[4/3] w-full md:aspect-[1200/520]"
-          />
+          <Photo photo={photos.hero} priority className="aspect-[4/3] w-full md:aspect-[1200/520]" />
         </div>
       </section>
 

@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  images: {
+    // Placeholder photography from Pexels (free licence) until the client supplies their own.
+    remotePatterns: [{ protocol: "https", hostname: "images.pexels.com", pathname: "/photos/**" }],
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
