@@ -1,0 +1,143 @@
+"use server";
+
+import { updateTag } from "next/cache";
+import { redirect } from "next/navigation";
+import { requireStaff, slugify, textToBlocks } from "@/lib/admin";
+
+const s = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
+const orNull = (v: string) => (v ? v : null);
+
+async function uploadCover(db: Awaited<ReturnType<typeof requireStaff>>["db"], f: FormData, folder: string) {
+  const file = f.get("cover_file");
+  if (!(file instanceof File) || file.size === 0) return null;
+  const path = `${folder}/${crypto.randomUUID()}-${file.name.replace(/[^\w.-]/g, "_")}`;
+  const { error } = await db.storage.from("media").upload(path, file, { contentType: file.type });
+  if (error) throw new Error(`Image upload failed: ${error.message}`);
+  await db.from("media").insert({ path, alt: s(f, "cover_alt") || null, folder });
+  return path;
+}
+
+function publishFields(f: FormData) {
+  const status = s(f, "status") || "draft";
+  const at = s(f, "published_at");
+  return {
+    status,
+    published_at: at ? new Date(at).toISOString() : status === "published" ? new Date().toISOString() : null,
+  };
+}
+
+/* ── Blog ── */
+export async function savePost(f: FormData) {
+  const { db } = await requireStaff(["admin", "operations"]);
+  const id = s(f, "id");
+  const cover = await uploadCover(db, f, "blog");
+  const row = {
+    title: s(f, "title"),
+    slug: slugify(s(f, "slug") || s(f, "title")),
+    excerpt: orNull(s(f, "excerpt")),
+    category: orNull(s(f, "category")),
+    author_name: orNull(s(f, "author_name")),
+    read_minutes: Number(s(f, "read_minutes")) || null,
+    body: textToBlocks(s(f, "body")),
+    seo_title: orNull(s(f, "seo_title")),
+    seo_description: orNull(s(f, "seo_description")),
+    cover_alt: orNull(s(f, "cover_alt")),
+    ...(cover ? { cover_image: cover } : {}),
+    ...publishFields(f),
+  };
+  const res = id ? await db.from("posts").update(row).eq("id", id).select("id").single() : await db.from("posts").insert(row).select("id").single();
+  if (res.error) throw new Error(res.error.message);
+  updateTag("posts");
+  redirect(`/admin/blog/${res.data.id}?saved=1`);
+}
+
+/* ── Projects ── */
+export async function saveProject(f: FormData) {
+  const { db } = await requireStaff(["admin", "operations"]);
+  const id = s(f, "id");
+  const cover = await uploadCover(db, f, "projects");
+  const story = ["The challenge", "Our approach", "What we delivered", "The outcome"]
+    .map((heading, i) => ({ heading, body: s(f, `story_${i}`) }))
+    .filter((x) => x.body);
+  const outcomes = [0, 1, 2].map((i) => ({ value: s(f, `result_value_${i}`), label: s(f, `result_label_${i}`) })).filter((x) => x.value);
+  const row = {
+    title: s(f, "title"),
+    slug: slugify(s(f, "slug") || s(f, "title")),
+    summary: orNull(s(f, "summary")),
+    service: orNull(s(f, "service")),
+    client_name: orNull(s(f, "client_name")),
+    body: story,
+    outcomes,
+    cover_alt: orNull(s(f, "cover_alt")),
+    ...(cover ? { cover_image: cover } : {}),
+    ...publishFields(f),
+  };
+  const res = id ? await db.from("projects").update(row).eq("id", id).select("id").single() : await db.from("projects").insert(row).select("id").single();
+  if (res.error) throw new Error(res.error.message);
+  updateTag("projects");
+  redirect(`/admin/projects/${res.data.id}?saved=1`);
+}
+
+/* ── Reports ── */
+export async function saveReport(f: FormData) {
+  const { db } = await requireStaff(["admin", "operations"]);
+  const id = s(f, "id");
+  let file_path: string | undefined;
+  const pdf = f.get("pdf");
+  if (pdf instanceof File && pdf.size > 0) {
+    file_path = `${crypto.randomUUID()}-${pdf.name.replace(/[^\w.-]/g, "_")}`;
+    const { error } = await db.storage.from("reports").upload(file_path, pdf, { contentType: pdf.type || "application/pdf" });
+    if (error) throw new Error(`File upload failed: ${error.message}`);
+  }
+  const row = {
+    title: s(f, "title"),
+    slug: slugify(s(f, "slug") || s(f, "title")),
+    summary: orNull(s(f, "summary")),
+    category: orNull(s(f, "category")),
+    pages: Number(s(f, "pages")) || null,
+    ...(file_path ? { file_path } : {}),
+    ...publishFields(f),
+  };
+  const res = id ? await db.from("reports").update(row).eq("id", id).select("id").single() : await db.from("reports").insert(row).select("id").single();
+  if (res.error) throw new Error(res.error.message);
+  updateTag("reports");
+  redirect(`/admin/reports/${res.data.id}?saved=1`);
+}
+
+/* ── Careers ── */
+export async function saveJob(f: FormData) {
+  const { db } = await requireStaff(["admin", "operations"]);
+  const id = s(f, "id");
+  const lines = (k: string) => s(f, k).split("\n").map((l) => l.replace(/^[-*]\s*/, "").trim()).filter(Boolean);
+  const momentum = s(f, "is_momentum_role") !== "false";
+  const row = {
+    title: s(f, "title"),
+    slug: slugify(s(f, "slug") || s(f, "title")),
+    is_momentum_role: momentum,
+    company: momentum ? "Momentum Healthcare" : s(f, "company") || "Employer",
+    department: orNull(s(f, "department")),
+    location: orNull(s(f, "location")),
+    work_type: orNull(s(f, "work_type")),
+    summary: orNull(s(f, "summary")),
+    closes_on: orNull(s(f, "closes_on")),
+    body: { mode: s(f, "mode"), apply_url: s(f, "apply_url"), duties: lines("duties"), requirements: lines("requirements"), benefits: lines("benefits") },
+    ...publishFields(f),
+  };
+  const res = id ? await db.from("jobs").update(row).eq("id", id).select("id").single() : await db.from("jobs").insert(row).select("id").single();
+  if (res.error) throw new Error(res.error.message);
+  updateTag("jobs");
+  redirect(`/admin/careers/${res.data.id}?saved=1`);
+}
+
+/* ── Delete (any content type) ── */
+const tables = { blog: ["posts", "posts"], projects: ["projects", "projects"], reports: ["reports", "reports"], careers: ["jobs", "jobs"] } as const;
+
+export async function deleteItem(f: FormData) {
+  const { db } = await requireStaff(["admin", "operations"]);
+  const type = s(f, "type") as keyof typeof tables;
+  const [table, tag] = tables[type];
+  const { error } = await db.from(table).delete().eq("id", s(f, "id"));
+  if (error) throw new Error(error.message);
+  updateTag(tag);
+  redirect(`/admin/${type}`);
+}

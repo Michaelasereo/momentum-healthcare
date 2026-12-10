@@ -35,6 +35,7 @@ export function LoginForm() {
         Password
         <input name="password" type="password" required autoComplete="current-password" className={field} />
       </label>
+      <a href="/admin/login/forgot" className="-mt-2 self-end text-sm font-medium text-brand-blue">Forgot password?</a>
       {error && <p role="alert" className="text-sm text-brand-red">{error}</p>}
       <button disabled={pending} className="rounded-full bg-brand-blue py-3 font-medium text-white disabled:opacity-60">
         {pending ? "Signing in…" : "Sign in"}

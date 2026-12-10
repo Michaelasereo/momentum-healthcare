@@ -1,0 +1,54 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { requireStaff, serviceClient } from "@/lib/admin";
+
+const s = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
+
+/* Media */
+export async function saveMediaAlt(f: FormData) {
+  const { db } = await requireStaff(["admin", "operations"]);
+  await db.from("media").update({ alt: s(f, "alt") || null }).eq("id", s(f, "id"));
+  revalidatePath("/admin/media");
+}
+
+export async function deleteMedia(f: FormData) {
+  const { db } = await requireStaff(["admin", "operations"]);
+  const path = s(f, "path");
+  await db.storage.from("media").remove([path]);
+  await db.from("media").delete().eq("id", s(f, "id"));
+  revalidatePath("/admin/media");
+}
+
+/* Leads */
+export async function updateLead(f: FormData) {
+  const { db } = await requireStaff(["admin", "sales"]);
+  const id = s(f, "id");
+  await db.from("leads").update({ status: s(f, "status"), notes: s(f, "notes") || null }).eq("id", id);
+  redirect(`/admin/leads/${id}?saved=1`);
+}
+
+/* Users */
+export async function inviteUser(f: FormData) {
+  await requireStaff(["admin"]);
+  const email = s(f, "email").toLowerCase();
+  const role = s(f, "role");
+  const full_name = s(f, "full_name");
+  if (!email || !full_name || !["admin", "operations", "sales"].includes(role)) redirect("/admin/users?error=missing");
+  const admin = serviceClient();
+  const origin = process.env.NEXT_PUBLIC_SITE_URL ?? "";
+  const { data, error } = await admin.auth.admin.inviteUserByEmail(email, { redirectTo: `${origin}/admin/login/set-password` });
+  if (error) redirect(`/admin/users?error=${encodeURIComponent(error.message)}`);
+  await admin.from("staff").upsert({ id: data.user.id, full_name, role });
+  redirect("/admin/users?invited=1");
+}
+
+export async function updateUser(f: FormData) {
+  const { staff } = await requireStaff(["admin"]);
+  const id = s(f, "id");
+  if (id === staff.id) redirect("/admin/users?error=You%20can%27t%20change%20your%20own%20role");
+  const admin = serviceClient();
+  await admin.from("staff").update({ role: s(f, "role"), active: s(f, "active") === "true" }).eq("id", id);
+  revalidatePath("/admin/users");
+}
