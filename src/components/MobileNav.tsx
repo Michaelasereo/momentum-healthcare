@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { mainNav } from "@/lib/site";
 
@@ -34,10 +35,11 @@ export function MobileNav() {
         {open ? <X className="size-6" /> : <Menu className="size-6" />}
       </button>
 
-      {open && (
+      {/* Portalled to <body>: the header's backdrop-blur would otherwise trap this fixed panel inside the header. */}
+      {open && createPortal(
         <div
           id="mobile-menu"
-          className="fixed inset-x-0 bottom-0 top-[69px] z-50 flex flex-col overflow-y-auto bg-white"
+          className="fixed inset-x-0 bottom-0 top-[69px] z-[60] flex flex-col overflow-y-auto bg-white lg:hidden"
         >
           <nav aria-label="Mobile" className="flex-1 px-5 pt-2">
             {mainNav.map((item) => {
@@ -90,7 +92,8 @@ export function MobileNav() {
               Get in touch
             </Link>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );
