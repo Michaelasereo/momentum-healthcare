@@ -10,6 +10,13 @@ const orgJsonLd = {
   url: site.url,
   logo: `${site.url}/momentum-wordmark.png`,
   email: site.email,
+  sameAs: [
+    "https://www.facebook.com/Momentumhealthcares",
+    "https://x.com/momentumHCare",
+    "https://www.linkedin.com/company/momentum-healthcare-group/",
+    "https://www.tiktok.com/@momentumhealthcare",
+    "https://www.instagram.com/momentum_healthcare",
+  ],
   address: { "@type": "PostalAddress", addressLocality: "Lagos", addressCountry: "NG" },
 };
 
