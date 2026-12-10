@@ -1,8 +1,11 @@
 import { createServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 
 /** Cookie-aware client for the admin CMS (signed-in staff). */
 export async function serverClient() {
+  // Supabase reads the clock while restoring the session; keep that out of prerendering.
+  await io();
   const cookieStore = await cookies();
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
