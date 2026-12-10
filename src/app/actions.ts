@@ -38,7 +38,7 @@ export async function submitLead(_: FormState, formData: FormData): Promise<Form
     phone: get("phone") || null,
     organisation: get("organisation") || null,
     interest: get("interest") || null,
-    message: get("message") || null,
+    message: [get("organisation_type") && `Organisation type: ${get("organisation_type")}`, get("message")].filter(Boolean).join("\n\n") || null,
     source_page: get("source_page") || null,
   };
   if (!lead.full_name || !isEmail(lead.email)) return { error: "Please add your name and a valid email." };

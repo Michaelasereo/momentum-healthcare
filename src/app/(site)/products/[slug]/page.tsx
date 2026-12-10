@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import { PageIntro } from "@/components/PageIntro";
 import { ProductSymbol } from "@/components/ProductSymbol";
 import { SectionHeading } from "@/components/ui";
-import { ComingNext } from "@/components/ComingNext";
+import { DocsResources, FeatureList, WorkflowSteps } from "@/components/ProductSections";
+import { ClientLogos, ClosingCTA, FAQ } from "@/components/sections";
+import { productContent } from "@/lib/product-content";
 import { productIntros } from "@/lib/pages";
 import { products, site } from "@/lib/site";
 
@@ -23,6 +25,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
   const { slug } = await params;
   const product = products.find((p) => p.slug === slug);
   if (!product) notFound();
+  const c = productContent[slug];
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -41,12 +44,42 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
         intro={productIntros[slug]}
         crumbs={[{ label: "Products", href: "/products" }, { label: product.title }]}
         primary={{ label: "Request a demo", href: `/request-a-demo?product=${product.slug}` }}
-        secondary={{ label: "Download brochure", href: "/reports" }}
+        secondary={{ label: "Documentation and training", href: "#resources" }}
       >
         <div className="order-first -mb-2">
           <ProductSymbol glyph={product.glyph} badge={product.badge} size={72} title={`${product.title} symbol`} />
         </div>
       </PageIntro>
+
+      <section className="section">
+        <div className="container-site flex flex-col gap-10">
+          <SectionHeading eyebrow="Who it is for" title={c.audience} />
+          <div className="grid gap-5 md:grid-cols-3">
+            {c.roles.map((r) => (
+              <div key={r.title} className="flex flex-col gap-2 rounded-[var(--radius-card)] border border-line p-6 md:p-8">
+                <h3 className="text-lg font-semibold">{r.title}</h3>
+                <p className="text-sm leading-relaxed text-muted">{r.body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {c.features && (
+        <section className="section pt-0 md:pt-0">
+          <div className="container-site flex flex-col gap-8">
+            <SectionHeading eyebrow="Key features" title="What the product covers" />
+            <FeatureList features={c.features} />
+          </div>
+        </section>
+      )}
+
+      <section className="section bg-surface">
+        <div className="container-site flex flex-col gap-10">
+          <SectionHeading eyebrow="How it works" title={c.workflowTitle} />
+          <WorkflowSteps steps={c.workflow} />
+        </div>
+      </section>
 
       <section className="section" aria-labelledby="screens-heading">
         <div className="container-site flex flex-col gap-10">
@@ -75,7 +108,26 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
           </div>
         </div>
       </section>
-      <ComingNext section={product.title} />
+      <DocsResources />
+
+      <section className="section">
+        <div className="container-site flex max-w-[880px] flex-col items-center gap-5 text-center">
+          <p className="text-xs font-medium uppercase tracking-[0.12em] text-brand-blue">Trusted by Healthcare Organisations</p>
+          <blockquote className="text-[22px] font-semibold leading-snug md:text-[30px]">
+            “Client testimonial about the {product.title}, to be confirmed with Momentum.”
+          </blockquote>
+          <p className="text-sm text-muted">Name, Role, Organisation</p>
+        </div>
+      </section>
+
+      <ClientLogos />
+      <FAQ items={c.faq} />
+      <ClosingCTA
+        title={`See the ${product.title} in action`}
+        intro="Book a demo with our team and see how it fits your organisation."
+        primary={{ label: "Request a demo", href: `/request-a-demo?product=${product.slug}` }}
+        secondary={{ label: "Contact sales", href: "/contact" }}
+      />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     </>
   );
