@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { getMediaFolder } from "@/lib/content";
 import { footerNav, legalNav, site } from "@/lib/site";
 import { NewsletterForm } from "./NewsletterForm";
 
@@ -11,7 +12,8 @@ const socials = [
   { label: "Instagram", href: "https://instagram.com/", path: "M12 7.4a4.6 4.6 0 1 0 0 9.2 4.6 4.6 0 0 0 0-9.2Zm0 7.6a3 3 0 1 1 0-6 3 3 0 0 1 0 6Zm4.8-8.8a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2ZM12 2c-2.7 0-3.1 0-4.1.1C4.3 2.3 2.3 4.3 2.1 7.9 2 8.9 2 9.3 2 12s0 3.1.1 4.1c.2 3.6 2.2 5.6 5.8 5.8 1 .1 1.4.1 4.1.1s3.1 0 4.1-.1c3.6-.2 5.6-2.2 5.8-5.8.1-1 .1-1.4.1-4.1s0-3.1-.1-4.1c-.2-3.6-2.2-5.6-5.8-5.8C15.1 2 14.7 2 12 2Z" },
 ];
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const [badge] = await getMediaFolder("badges");
   return (
     <footer className="bg-navy px-5 pb-8 pt-12 text-white md:px-10 md:pt-20">
       <div className="container-site">
@@ -27,15 +29,13 @@ export function SiteFooter() {
               <p className="text-sm font-semibold">Insights and product updates</p>
               <NewsletterForm />
             </div>
-            {/* NDPR audit badge — drop the client's badge file at public/ndpr-audit-2025.png */}
-            <div className="w-fit overflow-hidden rounded-[10px] bg-white p-1">
-              <Image
-                src="/ndpr-audit-2025.png"
-                alt="Momentum Healthcare Solutions Ltd — NDPR Audit Compliant 2025"
-                width={104}
-                height={104}
-              />
-            </div>
+            {/* NDPR audit badge, uploaded to the "Badges" folder of the CMS media library */}
+            {badge && (
+              <div className="w-fit overflow-hidden rounded-[10px] bg-white p-1">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={badge.url} alt={badge.alt || "NDPR Audit Compliant 2025"} width={104} height={104} loading="lazy" />
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-4 lg:gap-x-14">

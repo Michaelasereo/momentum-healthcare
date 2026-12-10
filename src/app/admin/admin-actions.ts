@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireStaff, serviceClient } from "@/lib/admin";
 
@@ -10,6 +10,7 @@ const s = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 export async function saveMediaAlt(f: FormData) {
   const { db } = await requireStaff(["admin", "operations"]);
   await db.from("media").update({ alt: s(f, "alt") || null }).eq("id", s(f, "id"));
+  updateTag("media");
   revalidatePath("/admin/media");
 }
 
@@ -18,6 +19,7 @@ export async function deleteMedia(f: FormData) {
   const path = s(f, "path");
   await db.storage.from("media").remove([path]);
   await db.from("media").delete().eq("id", s(f, "id"));
+  updateTag("media");
   revalidatePath("/admin/media");
 }
 
@@ -51,4 +53,10 @@ export async function updateUser(f: FormData) {
   const admin = serviceClient();
   await admin.from("staff").update({ role: s(f, "role"), active: s(f, "active") === "true" }).eq("id", id);
   revalidatePath("/admin/users");
+}
+
+/** Called after browser uploads so the website picks up new logos/badges straight away. */
+export async function refreshMedia() {
+  await requireStaff(["admin", "operations"]);
+  updateTag("media");
 }

@@ -287,3 +287,17 @@ export async function getJob(slug: string) {
   cacheTag("jobs", `job:${slug}`);
   return (await getJobs()).find((j) => j.slug === slug) ?? null;
 }
+
+/* ── Brand assets managed in the CMS media library ─────────────────────── */
+export type MediaAsset = { url: string; alt: string };
+
+/** Images uploaded to a media-library folder ("clients" for client logos, "badges" for the NDPR badge). */
+export async function getMediaFolder(folder: string): Promise<MediaAsset[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("media", `media:${folder}`);
+  const db = publicClient();
+  if (!db) return [];
+  const { data } = await db.from("media").select("path,alt").eq("folder", folder).order("created_at", { ascending: true });
+  return (data ?? []).map((m) => ({ url: storageUrl("media", m.path)!, alt: m.alt ?? "" }));
+}

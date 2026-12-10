@@ -1,7 +1,8 @@
+import { getMediaFolder } from "@/lib/content";
 import { Button, SectionHeading } from "./ui";
 
-/** Row of client logos (placeholders until the client supplies logos). */
-export function ClientLogos({
+/** Client logos, uploaded to the "Client logos" folder of the CMS media library. */
+export async function ClientLogos({
   title = "Trusted by Healthcare Organisations",
   intro,
   count = 6,
@@ -12,19 +13,25 @@ export function ClientLogos({
   count?: number;
   tone?: "surface" | "white";
 }) {
+  const logos = await getMediaFolder("clients");
+  const tile = `grid h-20 place-items-center rounded-xl px-5 md:h-24 ${tone === "surface" ? "bg-white" : "bg-surface"}`;
   return (
     <section className={`section ${tone === "surface" ? "bg-surface" : ""}`}>
       <div className="container-site flex flex-col gap-10">
         <SectionHeading align="center" title={title} intro={intro} />
         <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
-          {Array.from({ length: count }, (_, i) => (
-            <li
-              key={i}
-              className={`grid h-16 place-items-center rounded-xl text-sm text-muted md:h-[72px] ${tone === "surface" ? "bg-white" : "bg-surface"}`}
-            >
-              Client logo
-            </li>
-          ))}
+          {logos.length
+            ? logos.map((l) => (
+                <li key={l.url} className={tile}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={l.url} alt={l.alt} loading="lazy" className="max-h-12 w-auto max-w-full object-contain md:max-h-14" />
+                </li>
+              ))
+            : Array.from({ length: count }, (_, i) => (
+                <li key={i} className={`${tile} text-sm text-muted`}>
+                  Client logo
+                </li>
+              ))}
         </ul>
       </div>
     </section>

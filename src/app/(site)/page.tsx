@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArticleCard, ProductItem, ServiceCard } from "@/components/cards";
 import { Button, Eyebrow, Photo, SectionHeading } from "@/components/ui";
+import { ClientLogos } from "@/components/sections";
 import { photos } from "@/lib/photos";
 import { getFeaturedProjects, getLatestPosts } from "@/lib/content";
 import { products, services } from "@/lib/site";
@@ -68,23 +69,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Client logos */}
-      <section className="section bg-surface">
-        <div className="container-site flex flex-col gap-10">
-          <SectionHeading
-            align="center"
-            title="Trusted by Healthcare Organisations"
-            intro="We are proud to work with organisations and professionals across the healthcare industry. Our collaborations reflect our commitment to supporting healthcare growth, innovation and improved service delivery."
-          />
-          <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
-            {Array.from({ length: 6 }, (_, i) => (
-              <li key={i} className="grid h-16 place-items-center rounded-xl bg-white text-sm text-muted md:h-[72px]">
-                Client logo
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      <ClientLogos intro="We are proud to work with organisations and professionals across the healthcare industry. Our collaborations reflect our commitment to supporting healthcare growth, innovation and improved service delivery." />
 
       {/* About + stats */}
       <section className="section bg-brand-blue text-white">
