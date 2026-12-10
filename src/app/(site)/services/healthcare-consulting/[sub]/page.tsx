@@ -30,6 +30,7 @@ export default async function ConsultingSubPage({ params }: PageProps<"/services
   return (
     <>
       <PageIntro
+        path={page.path}
         eyebrow={page.eyebrow}
         title={page.headline}
         intro={page.intro}

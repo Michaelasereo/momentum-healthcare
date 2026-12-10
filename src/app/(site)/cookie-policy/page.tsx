@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-overrides";
 import { LegalPage } from "@/components/LegalPage";
 
 const intro = "What cookies are, which ones we use and how to manage your preferences.";
-export const metadata: Metadata = { title: "Cookie Policy", description: intro };
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata("/cookie-policy", { title: "Cookie Policy", description: intro });
+}
 
 export default function CookiePage() {
   return (
     <LegalPage
+      path="/cookie-policy"
       title="Cookie Policy"
       intro={intro}
       updated="December 2026"

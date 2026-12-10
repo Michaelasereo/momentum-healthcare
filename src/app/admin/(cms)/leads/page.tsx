@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Download } from "lucide-react";
-import { Empty, PageHeader, StatCard, StatusPill, Tabs } from "@/components/admin/ui";
+import { Download, ExternalLink } from "lucide-react";
+import { Empty, PageHeader, StatCard, StatusPill, Tabs, ZohoPill } from "@/components/admin/ui";
 import { requireStaff, timeAgo } from "@/lib/admin";
 
 const typeOf = (kind: string, interest?: string | null) =>
@@ -21,6 +21,11 @@ export default async function Leads({ searchParams }: PageProps<"/admin/leads">)
   return (
     <>
       <PageHeader title="Leads" intro="Every form on the website lands here.">
+        {process.env.NEXT_PUBLIC_ZOHO_CRM_URL && (
+          <a href={process.env.NEXT_PUBLIC_ZOHO_CRM_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-5 py-2.5 text-sm font-medium hover:border-brand-blue">
+            <ExternalLink className="size-4" /> Open Zoho
+          </a>
+        )}
         <a href="/admin/leads/export" className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-5 py-2.5 text-sm font-medium hover:border-brand-blue">
           <Download className="size-4" /> Export CSV
         </a>
@@ -45,7 +50,7 @@ export default async function Leads({ searchParams }: PageProps<"/admin/leads">)
         <div className="overflow-x-auto rounded-2xl border border-line bg-white">
           <table className="w-full min-w-[720px] text-sm">
             <thead className="border-b border-line text-left text-xs uppercase tracking-[0.06em] text-muted">
-              <tr>{["Contact", "Type", "Interest", "Status", "Received"].map((c) => <th key={c} className="px-5 py-3 font-medium">{c}</th>)}</tr>
+              <tr>{["Contact", "Type", "Interest", "Status", "Zoho", "Received"].map((c) => <th key={c} className="px-5 py-3 font-medium">{c}</th>)}</tr>
             </thead>
             <tbody className="divide-y divide-line">
               {filtered.map((l) => (
@@ -57,6 +62,7 @@ export default async function Leads({ searchParams }: PageProps<"/admin/leads">)
                   <td className="px-5 py-3.5 text-muted">{typeOf(l.kind, l.interest)}</td>
                   <td className="px-5 py-3.5 text-muted">{l.interest?.replace("Report download: ", "") ?? "General"}</td>
                   <td className="px-5 py-3.5"><StatusPill status={l.status} /></td>
+                  <td className="px-5 py-3.5"><ZohoPill status={l.zoho_status} /></td>
                   <td className="px-5 py-3.5 text-muted">{timeAgo(l.created_at)}</td>
                 </tr>
               ))}

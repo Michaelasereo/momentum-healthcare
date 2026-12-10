@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-overrides";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { PageIntro } from "@/components/PageIntro";
@@ -12,12 +13,15 @@ import { products } from "@/lib/site";
 const intro =
   "Different healthcare establishments have different operational needs. At Momentum Healthcare, we provide specialised digital management solutions designed to support organisations across various sectors of the healthcare and wellness industry.";
 
-export const metadata: Metadata = { title: "Our Products", description: intro };
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata("/products", { title: "Our Products", description: intro });
+}
 
 export default function ProductsPage() {
   return (
     <>
       <PageIntro
+        path="/products"
         eyebrow="Our products"
         title="Digital Solutions for Better Healthcare Management"
         intro={intro}

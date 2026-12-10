@@ -65,7 +65,7 @@ export function textToBlocks(text: string): Block[] {
 export function blocksToText(blocks?: Block[] | null): string {
   return (blocks ?? [])
     .map((b) =>
-      b.type === "h2" ? `## ${b.text}` : b.type === "quote" ? `> ${b.text}` : b.type === "list" ? b.items.map((i) => `- ${i}`).join("\n") : b.text,
+      b.type === "h2" ? `## ${b.text}` : b.type === "quote" ? `> ${b.text}` : b.type === "list" ? b.items.map((i) => `- ${i}`).join("\n") : b.type === "html" ? b.html.replace(/<[^>]+>/g, " ") : b.text,
     )
     .join("\n\n");
 }

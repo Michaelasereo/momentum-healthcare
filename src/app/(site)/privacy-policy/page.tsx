@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-overrides";
 import { LegalPage } from "@/components/LegalPage";
 
 const intro = "How Momentum Healthcare collects, uses and protects your personal data, in line with the Nigeria Data Protection Act 2023.";
-export const metadata: Metadata = { title: "Privacy Policy", description: intro };
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata("/privacy-policy", { title: "Privacy Policy", description: intro });
+}
 
 export default function PrivacyPage() {
   return (
     <LegalPage
+      path="/privacy-policy"
       title="Privacy Policy"
       intro={intro}
       updated="December 2026"

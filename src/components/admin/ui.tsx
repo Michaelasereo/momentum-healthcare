@@ -125,3 +125,14 @@ export function Tabs({ base, current, tabs }: { base: string; current: string; t
     </nav>
   );
 }
+
+const zohoStyles: Record<string, [string, string]> = {
+  synced: ["In Zoho", "bg-tint-green text-[#047a3c]"],
+  failed: ["Zoho sync failed", "bg-tint-red text-[#b42318]"],
+  not_configured: ["Zoho not connected", "bg-surface text-muted"],
+};
+
+export function ZohoPill({ status }: { status?: string | null }) {
+  const [label, cls] = zohoStyles[status ?? "not_configured"] ?? zohoStyles.not_configured;
+  return <span className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium ${cls}`}>{label}</span>;
+}

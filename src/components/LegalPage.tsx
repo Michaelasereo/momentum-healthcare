@@ -4,10 +4,10 @@ export type LegalSection = { heading: string; body?: string; list?: string[] };
 
 const id = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
-export function LegalPage({ title, intro, updated, sections }: { title: string; intro: string; updated: string; sections: LegalSection[] }) {
+export function LegalPage({ path, title, intro, updated, sections }: { path: string; title: string; intro: string; updated: string; sections: LegalSection[] }) {
   return (
     <>
-      <PageIntro eyebrow="Legal" title={title} intro={intro} crumbs={[{ label: title }]} />
+      <PageIntro path={path} eyebrow="Legal" title={title} intro={intro} crumbs={[{ label: title }]} />
       <section className="section">
         <div className="container-site grid gap-12 lg:grid-cols-[240px_1fr]">
           <nav aria-label="Contents" className="hidden lg:block">

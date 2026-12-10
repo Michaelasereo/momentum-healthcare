@@ -1,7 +1,9 @@
+import { CookieSettingsButton } from "@/components/CookieConsent";
 import Image from "next/image";
 import Link from "next/link";
 import { getMediaFolder } from "@/lib/content";
 import { footerNav, legalNav, site } from "@/lib/site";
+import { getSettings } from "@/lib/settings";
 import { NewsletterForm } from "./NewsletterForm";
 
 const socials = [
@@ -13,7 +15,8 @@ const socials = [
 ];
 
 export async function SiteFooter() {
-  const [badge] = await getMediaFolder("badges");
+  const [[badge], settings] = await Promise.all([getMediaFolder("badges"), getSettings()]);
+  const hrefs: Record<string, string> = { Facebook: settings.socials.facebook, X: settings.socials.x, LinkedIn: settings.socials.linkedin, TikTok: settings.socials.tiktok, Instagram: settings.socials.instagram };
   return (
     <footer className="bg-navy px-5 pb-8 pt-12 text-white md:px-10 md:pt-20">
       <div className="container-site">
@@ -66,11 +69,12 @@ export async function SiteFooter() {
                 {l.label}
               </Link>
             ))}
+            <CookieSettingsButton className="text-sm text-white/80 hover:text-white" />
             <ul className="flex gap-2">
               {socials.map((s) => (
                 <li key={s.label}>
                   <a
-                    href={s.href}
+                    href={hrefs[s.label] || s.href}
                     aria-label={s.label}
                     target="_blank"
                     rel="noopener noreferrer"

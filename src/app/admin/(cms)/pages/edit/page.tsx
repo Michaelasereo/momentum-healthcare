@@ -1,0 +1,70 @@
+import { notFound } from "next/navigation";
+import { CheckCircle2 } from "lucide-react";
+import { savePage } from "@/app/admin/content-actions";
+import { Card, Field, PageHeader, input } from "@/components/admin/ui";
+import { requireStaff } from "@/lib/admin";
+import { PAGE_REGISTRY } from "@/lib/page-registry";
+
+export default async function EditPage({ searchParams }: PageProps<"/admin/pages/edit">) {
+  const { db } = await requireStaff(["admin", "operations"]);
+  const sp = await searchParams;
+  const path = String(sp.path ?? "");
+  const entry = PAGE_REGISTRY.find((p) => p.path === path);
+  if (!entry) notFound();
+  const { data: row } = await db.from("pages").select("*").eq("path", path).maybeSingle();
+  const sec = (row?.sections ?? {}) as Record<string, string>;
+  const img = sec.hero_image ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/media/${sec.hero_image}` : null;
+
+  return (
+    <>
+      <PageHeader title={entry.name} crumbs={[{ label: "Pages", href: "/admin/pages" }, { label: entry.name }]}>
+        <a href={path} target="_blank" className="rounded-full border border-line bg-white px-5 py-2.5 text-sm font-medium hover:border-brand-blue">View page</a>
+      </PageHeader>
+      {sp.saved && (
+        <p className="flex items-center gap-2 rounded-xl bg-tint-green px-4 py-3 text-sm font-medium text-[#047a3c]">
+          <CheckCircle2 className="size-4" /> Saved. {row?.status === "published" ? "The page is updated." : "Set the status to Published to show your edits."}
+        </p>
+      )}
+      <form action={savePage} className="grid gap-6 xl:grid-cols-[1fr_340px]">
+        <input type="hidden" name="path" value={path} />
+        <input type="hidden" name="title" value={entry.name} />
+        <Card title="Hero">
+          <div className="flex flex-col gap-5">
+            <p className="text-sm text-muted">Leave a field empty to keep the designed copy shown as the placeholder.</p>
+            <Field label="Eyebrow (small label above the headline)"><input name="eyebrow" defaultValue={sec.eyebrow ?? ""} className={input} /></Field>
+            <Field label="Headline"><textarea name="headline" rows={2} defaultValue={sec.headline ?? ""} placeholder={entry.headline} className={`${input} text-lg font-semibold`} /></Field>
+            <Field label="Intro"><textarea name="intro" rows={4} defaultValue={sec.intro ?? ""} placeholder={entry.intro} className={input} /></Field>
+            <Field label="Hero image" hint="Replaces the photo at the top of the page. Max 4 MB.">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {img && <img src={img} alt="" className="aspect-[16/7] w-full rounded-xl object-cover" />}
+              <input name="cover_file" type="file" accept="image/*" className={input} />
+            </Field>
+            {img && (
+              <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="remove_image" className="accent-brand-blue" /> Remove this image and use the designed photo</label>
+            )}
+            <Field label="Image description (alt text)"><input name="cover_alt" defaultValue={sec.hero_alt ?? ""} className={input} /></Field>
+          </div>
+        </Card>
+        <div className="flex flex-col gap-6">
+          <Card title="Publishing">
+            <div className="flex flex-col gap-4">
+              <Field label="Status">
+                <select name="status" defaultValue={row?.status ?? "published"} className={input}>
+                  <option value="published">Published (live)</option>
+                  <option value="draft">Draft (not shown)</option>
+                </select>
+              </Field>
+              <button className="rounded-full bg-brand-blue py-2.5 text-sm font-medium text-white hover:bg-[#023d8c]">Save</button>
+            </div>
+          </Card>
+          <Card title="Search and sharing">
+            <div className="flex flex-col gap-4">
+              <Field label="SEO title" hint="Shown in Google and browser tabs."><input name="seo_title" defaultValue={row?.seo_title ?? ""} className={input} /></Field>
+              <Field label="Meta description" hint="Up to 160 characters."><textarea name="seo_description" rows={3} maxLength={160} defaultValue={row?.seo_description ?? ""} className={input} /></Field>
+            </div>
+          </Card>
+        </div>
+      </form>
+    </>
+  );
+}

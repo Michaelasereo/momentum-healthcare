@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-overrides";
 import { Check } from "lucide-react";
 import { PageIntro } from "@/components/PageIntro";
 import { FilterGrid } from "@/components/FilterGrid";
@@ -8,16 +9,19 @@ import { SectionHeading } from "@/components/ui";
 import { getJobs } from "@/lib/content";
 import { JobRow } from "./JobRow";
 
-export const metadata: Metadata = {
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata("/careers", {
   title: "Careers",
   description: "Open roles at Momentum Healthcare in consulting, digital health, health media and Momentum Academy.",
-};
+});
+}
 
 export default async function CareersPage() {
   const jobs = (await getJobs()).filter((j) => j.momentum);
   return (
     <>
       <PageIntro
+        path="/careers"
         eyebrow="Open roles"
         title="Current vacancies"
         intro="Join a team working to improve healthcare operations, services and technology."

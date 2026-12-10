@@ -1,7 +1,7 @@
-import Script from "next/script";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { site } from "@/lib/site";
+import { CookieConsent } from "@/components/CookieConsent";
 
 const orgJsonLd = {
   "@context": "https://schema.org",
@@ -20,6 +20,7 @@ const orgJsonLd = {
   address: { "@type": "PostalAddress", addressLocality: "Lagos", addressCountry: "NG" },
 };
 
+
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   const salesIq = process.env.NEXT_PUBLIC_ZOHO_SALESIQ_WIDGET_CODE;
   return (
@@ -36,14 +37,8 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
       />
-      {/* Chat box: Zoho SalesIQ (part of Zoho Marketing Plus). Set the widget code to enable. */}
-      {salesIq && (
-        <Script id="zsiq" strategy="lazyOnload">
-          {`window.$zoho=window.$zoho||{};$zoho.salesiq=$zoho.salesiq||{ready:function(){}};
-            var s=document.createElement("script");s.id="zsiqscript";s.defer=true;
-            s.src="https://salesiq.zohopublic.com/widget?wc=${salesIq}";document.body.appendChild(s);`}
-        </Script>
-      )}
+      {/* Cookie banner; the Zoho SalesIQ chat (if NEXT_PUBLIC_ZOHO_SALESIQ_WIDGET_CODE is set) loads only after consent. */}
+      <CookieConsent salesIq={salesIq} />
     </>
   );
 }

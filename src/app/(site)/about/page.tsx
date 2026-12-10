@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-overrides";
 import Link from "next/link";
 import { ArrowRight, Layers, LayoutGrid } from "lucide-react";
 import { PageIntro } from "@/components/PageIntro";
@@ -9,7 +10,9 @@ import { photos } from "@/lib/photos";
 const intro =
   "Momentum Healthcare is a healthcare services and technology organisation committed to supporting the growth and development of the healthcare industry through professional services, innovative solutions and strategic partnerships.";
 
-export const metadata: Metadata = { title: "About Us", description: intro };
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata("/about", { title: "About Us", description: intro });
+}
 
 const whatWeDo = [
   { title: "Healthcare Consulting", href: "/services/healthcare-consulting", body: "Consulting and advisory support to improve operations, strengthen strategies, manage workforce and make informed business decisions." },
@@ -24,6 +27,7 @@ export default function AboutPage() {
   return (
     <>
       <PageIntro
+        path="/about"
         eyebrow="Who we are"
         title="Advancing Healthcare Through Expertise, Innovation and Meaningful Partnerships."
         intro={intro}

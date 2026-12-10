@@ -40,6 +40,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
   return (
     <>
       <PageIntro
+        path={`/products/${product.slug}`}
         title={product.title}
         intro={productIntros[slug]}
         crumbs={[{ label: "Products", href: "/products" }, { label: product.title }]}

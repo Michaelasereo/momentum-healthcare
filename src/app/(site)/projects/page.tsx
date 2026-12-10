@@ -1,20 +1,24 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-overrides";
 import { PageIntro } from "@/components/PageIntro";
 import { ArticleCard } from "@/components/cards";
 import { FilterGrid } from "@/components/FilterGrid";
 import { ClosingCTA } from "@/components/sections";
 import { getProjects, projectCard } from "@/lib/content";
 
-export const metadata: Metadata = {
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata("/projects", {
   title: "Projects",
   description: "Consulting, software, media, training and medical tourism projects delivered by Momentum Healthcare.",
-};
+});
+}
 
 export default async function ProjectsPage() {
   const projects = await getProjects();
   return (
     <>
       <PageIntro
+        path="/projects"
         eyebrow="Projects"
         title="Work we have delivered"
         intro="A selection of consulting, software, media and training projects delivered for healthcare organisations."

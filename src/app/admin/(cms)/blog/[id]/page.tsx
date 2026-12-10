@@ -2,7 +2,9 @@ import { notFound } from "next/navigation";
 import { savePost } from "@/app/admin/content-actions";
 import { EditorShell } from "@/components/admin/EditorShell";
 import { Card, Field, input } from "@/components/admin/ui";
-import { blocksToText, requireStaff } from "@/lib/admin";
+import { RichEditor } from "@/components/admin/RichEditor";
+import { requireStaff } from "@/lib/admin";
+import { blocksToHtml } from "@/lib/rich-text";
 import type { Block } from "@/lib/content";
 
 const categories = ["Consulting", "Digital Health", "Medical Tourism", "Academy", "Products", "Health Media"];
@@ -63,12 +65,11 @@ export default async function EditPost({ params, searchParams }: PageProps<"/adm
           <Field label="Image description (alt text)"><input name="cover_alt" defaultValue={p?.cover_alt ?? ""} className={input} /></Field>
           <Field label="Title"><input name="title" required defaultValue={p?.title ?? ""} className={`${input} text-lg font-semibold`} /></Field>
           <Field label="Summary" hint="Appears on the blog listing and in search results."><textarea name="excerpt" rows={2} defaultValue={p?.excerpt ?? ""} className={input} /></Field>
-          <Field
-            label="Article"
-            hint='Formatting: start a line with "## " for a heading, "> " for a pull quote, "- " for a list item. Leave a blank line between paragraphs.'
-          >
-            <textarea name="body" rows={22} defaultValue={blocksToText(p?.body as Block[] | undefined)} className={`${input} font-mono leading-relaxed`} />
-          </Field>
+          <div className="flex flex-col gap-1.5 text-sm font-medium">
+            <span>Article</span>
+            <RichEditor name="body_html" initialHtml={blocksToHtml(p?.body as Block[] | undefined)} />
+            <span className="text-xs font-normal text-muted">Use Heading for sections; they appear in the article&apos;s &ldquo;On this page&rdquo; list.</span>
+          </div>
         </div>
       </Card>
     </EditorShell>

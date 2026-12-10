@@ -3,18 +3,19 @@ import { ArticleCard, ProductItem, ServiceCard } from "@/components/cards";
 import { Button, Eyebrow, Photo, SectionHeading } from "@/components/ui";
 import { ClientLogos } from "@/components/sections";
 import { photos } from "@/lib/photos";
+import type { Metadata } from "next";
+import { getPageOverride, pageMetadata } from "@/lib/page-overrides";
+import { getSettings } from "@/lib/settings";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata("/", {});
+}
 import { getFeaturedProjects, getLatestPosts } from "@/lib/content";
 import { products, services } from "@/lib/site";
 
-const stats = [
-  { value: "5", label: "Service areas" },
-  { value: "6", label: "Digital products" },
-  { value: "00+", label: "Clients served" },
-  { value: "00+", label: "Projects completed" },
-];
-
 export default async function HomePage() {
-  const [projects, posts] = await Promise.all([getFeaturedProjects(), getLatestPosts()]);
+  const [projects, posts, o, settings] = await Promise.all([getFeaturedProjects(), getLatestPosts(), getPageOverride("/"), getSettings()]);
+  const stats = settings.stats;
 
   return (
     <>
@@ -22,13 +23,13 @@ export default async function HomePage() {
       <section className="section pt-12 md:pt-20">
         <div className="container-site flex flex-col gap-10 md:gap-14">
           <div className="flex max-w-[920px] flex-col gap-5 md:gap-6">
-            <Eyebrow>Healthcare services and digital health</Eyebrow>
+            <Eyebrow>{o.eyebrow ?? "Healthcare services and digital health"}</Eyebrow>
             <h1 className="text-[36px] font-semibold leading-[1.1] tracking-[-0.025em] md:text-[64px] md:leading-[72px]">
-              Your Reliable Partner in Healthcare Services and Digital Health Innovation
+              {o.headline ?? "Your Reliable Partner in Healthcare Services and Digital Health Innovation"}
             </h1>
             <p className="max-w-[640px] text-base leading-relaxed text-muted md:text-lg">
-              We empower healthcare organisations with the expertise, solutions and technology they need to improve
-              operations, deliver better services and grow with confidence.
+              {o.intro ??
+                "We empower healthcare organisations with the expertise, solutions and technology they need to improve operations, deliver better services and grow with confidence."}
             </p>
             <div className="flex flex-col gap-3 sm:flex-row">
               <Button href="/services">Explore Our Services</Button>
@@ -37,7 +38,12 @@ export default async function HomePage() {
               </Button>
             </div>
           </div>
-          <Photo photo={photos.hero} priority className="aspect-[4/3] w-full md:aspect-[1200/520]" />
+          {o.heroImage ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={o.heroImage} alt={o.heroAlt ?? ""} className="aspect-[4/3] w-full rounded-[var(--radius-card)] object-cover md:aspect-[1200/520]" />
+          ) : (
+            <Photo photo={photos.hero} priority className="aspect-[4/3] w-full md:aspect-[1200/520]" />
+          )}
         </div>
       </section>
 

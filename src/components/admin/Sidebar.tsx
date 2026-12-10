@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Briefcase, FileBarChart, FolderKanban, Image as ImageIcon, Inbox, LayoutDashboard, LogOut, Menu, Newspaper, Users, X } from "lucide-react";
+import { Briefcase, FileText, Settings, FileBarChart, FolderKanban, Image as ImageIcon, Inbox, LayoutDashboard, LogOut, Menu, Newspaper, Users, X } from "lucide-react";
 import type { Role } from "@/lib/supabase/server";
 import { browserClient } from "@/lib/supabase/client";
 
@@ -14,6 +14,7 @@ const groups: { label?: string; roles: Role[]; items: { href: string; label: str
     label: "Content",
     roles: ["admin", "operations"],
     items: [
+      { href: "/admin/pages", label: "Pages", icon: FileText },
       { href: "/admin/blog", label: "Blog", icon: Newspaper },
       { href: "/admin/projects", label: "Projects", icon: FolderKanban },
       { href: "/admin/reports", label: "Reports", icon: FileBarChart },
@@ -22,7 +23,10 @@ const groups: { label?: string; roles: Role[]; items: { href: string; label: str
   },
   { label: "Media", roles: ["admin", "operations"], items: [{ href: "/admin/media", label: "Media library", icon: ImageIcon }] },
   { label: "Engagement", roles: ["admin", "sales"], items: [{ href: "/admin/leads", label: "Leads", icon: Inbox }] },
-  { label: "Admin", roles: ["admin"], items: [{ href: "/admin/users", label: "Users and roles", icon: Users }] },
+  { label: "Admin", roles: ["admin"], items: [
+      { href: "/admin/users", label: "Users and roles", icon: Users },
+      { href: "/admin/settings", label: "Settings", icon: Settings },
+    ] },
 ];
 
 export function Sidebar({ name, role }: { name: string; role: Role }) {

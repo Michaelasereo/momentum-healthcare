@@ -1,20 +1,37 @@
 "use server";
 
+import { getReport } from "@/lib/content";
+import { sendApplicationConfirmation, sendLeadConfirmation, sendReportEmail } from "@/lib/email";
 import { publicClient } from "@/lib/supabase/public";
 
 export type FormState = { ok?: boolean; error?: string } | null;
 
 const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 
-/** Optional hand-off to Zoho Marketing Plus (set ZOHO_WEBHOOK_URL to enable). */
-async function forwardToZoho(payload: Record<string, unknown>) {
+export type ZohoStatus = "synced" | "failed" | "not_configured";
+
+/** Optional hand-off to Zoho (set ZOHO_WEBHOOK_URL to enable). Never blocks the visitor. */
+async function forwardToZoho(payload: Record<string, unknown>): Promise<ZohoStatus> {
   const url = process.env.ZOHO_WEBHOOK_URL;
-  if (!url) return;
+  if (!url) return "not_configured";
   try {
-    await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(5000),
+    });
+    return res.ok ? "synced" : "failed";
   } catch {
-    // Never block the visitor on a marketing sync failure.
+    return "failed";
   }
+}
+
+/** Insert a lead with its Zoho status; falls back if the zoho_status column isn't migrated yet. */
+async function insertLead(db: NonNullable<ReturnType<typeof publicClient>>, row: Record<string, unknown>, zoho: ZohoStatus) {
+  const first = await db.from("leads").insert({ ...row, zoho_status: zoho });
+  if (first.error && /zoho_status/.test(first.error.message)) return db.from("leads").insert(row);
+  return first;
 }
 
 export async function subscribeToNewsletter(_: FormState, formData: FormData): Promise<FormState> {
@@ -43,12 +60,13 @@ export async function submitLead(_: FormState, formData: FormData): Promise<Form
   };
   if (!lead.full_name || !isEmail(lead.email)) return { error: "Please add your name and a valid email." };
   if (formData.get("consent") !== "on") return { error: "Please agree to be contacted." };
+  const zoho = await forwardToZoho({ type: lead.kind, ...lead });
   const db = publicClient();
   if (db) {
-    const { error } = await db.from("leads").insert(lead);
+    const { error } = await insertLead(db, lead, zoho);
     if (error) return { error: "Something went wrong. Please try again." };
   }
-  await forwardToZoho({ type: lead.kind, ...lead });
+  await sendLeadConfirmation(lead.kind as "demo" | "contact", lead.full_name, lead.email, lead.interest);
   return { ok: true };
 }
 
@@ -58,9 +76,10 @@ export async function requestReport(_: FormState, formData: FormData): Promise<F
   const email = get("email").toLowerCase();
   if (!get("full_name") || !isEmail(email)) return { error: "Please add your name and a valid work email." };
   if (formData.get("consent") !== "on") return { error: "Please agree to the Privacy Policy." };
+  const zoho = await forwardToZoho({ type: "report", email, name: get("full_name"), organisation: get("organisation"), report: get("report") });
   const db = publicClient();
   if (db) {
-    await db.from("leads").insert({
+    await insertLead(db, {
       kind: "contact",
       full_name: get("full_name"),
       email,
@@ -68,10 +87,12 @@ export async function requestReport(_: FormState, formData: FormData): Promise<F
       interest: `Report download: ${get("report")}`,
       message: [get("role") && `Role: ${get("role")}`, formData.get("updates") === "on" ? "Opted in to updates" : ""].filter(Boolean).join("\n") || null,
       source_page: get("source_page") || null,
-    });
+    }, zoho);
     if (formData.get("updates") === "on") await db.from("newsletter_subscribers").insert({ email });
   }
-  await forwardToZoho({ type: "report", email, report: get("report") });
+  const slug = get("source_page").match(/^\/reports\/([\w-]+)/)?.[1];
+  const report = slug ? await getReport(slug) : null;
+  await sendReportEmail(get("full_name"), email, get("report"), report?.fileUrl);
   return { ok: true };
 }
 
@@ -102,5 +123,6 @@ export async function submitApplication(_: FormState, formData: FormData): Promi
     });
     if (error) return { error: "Something went wrong. Please try again." };
   }
+  await sendApplicationConfirmation(get("full_name"), email, get("role") || null);
   return { ok: true };
 }

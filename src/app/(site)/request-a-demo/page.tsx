@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-overrides";
 import { Suspense } from "react";
 import { PageIntro } from "@/components/PageIntro";
 import { LeadForm } from "@/components/LeadForm";
@@ -9,14 +10,16 @@ import { products } from "@/lib/site";
 const intro =
   "Tell us about your organisation, pick a time, and we will walk you through the product that fits your team.";
 
-export const metadata: Metadata = { title: "Request a Demo", description: intro };
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata("/request-a-demo", { title: "Request a Demo", description: intro });
+}
 
 const steps = ["Tell us what you need", "Pick a date and time", "Get a walkthrough tailored to your team"];
 
 export default function DemoPage() {
   return (
     <>
-      <PageIntro eyebrow="Request a demo" title="See our products in action" intro={intro} crumbs={[{ label: "Request a Demo" }]} />
+      <PageIntro path="/request-a-demo" eyebrow="Request a demo" title="See our products in action" intro={intro} crumbs={[{ label: "Request a Demo" }]} />
 
       <section className="section">
         <div className="container-site grid gap-12 lg:grid-cols-[1fr_1.6fr]">

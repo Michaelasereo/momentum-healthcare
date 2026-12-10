@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-overrides";
 import { PageIntro } from "@/components/PageIntro";
 import { ImagePlaceholder, SectionHeading } from "@/components/ui";
 import { ClosingCTA } from "@/components/sections";
@@ -6,7 +7,9 @@ import { ClosingCTA } from "@/components/sections";
 const intro =
   "Behind every meaningful solution is a team of people committed to making it happen. Our team brings together different professional backgrounds, skills and areas of expertise, united by a shared interest in healthcare development and innovation.";
 
-export const metadata: Metadata = { title: "Our Team", description: intro };
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata("/about/team", { title: "Our Team", description: intro });
+}
 
 // Placeholder team until Momentum supplies names, roles, headshots and LinkedIn links (CMS-managed later).
 const team = Array.from({ length: 8 }, () => ({ name: "Full name", role: "Job title or department", linkedin: "" }));
@@ -15,6 +18,7 @@ export default function TeamPage() {
   return (
     <>
       <PageIntro
+        path="/about/team"
         eyebrow="Our team"
         title="The People Behind Momentum"
         intro={intro}

@@ -1,0 +1,47 @@
+import type { Metadata } from "next";
+import { cacheLife, cacheTag } from "next/cache";
+import { publicClient } from "@/lib/supabase/public";
+
+export type PageOverride = {
+  seoTitle?: string;
+  seoDescription?: string;
+  eyebrow?: string;
+  headline?: string;
+  intro?: string;
+  heroImage?: string;
+  heroAlt?: string;
+};
+
+/** Published edits made under CMS → Pages for a route (hero copy, hero image, SEO). */
+export async function getPageOverride(path: string): Promise<PageOverride> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("pages", `page:${path}`);
+  const db = publicClient();
+  if (!db) return {};
+  const { data } = await db.from("pages").select("seo_title,seo_description,sections").eq("path", path).eq("status", "published").maybeSingle();
+  if (!data) return {};
+  const s = (data.sections ?? {}) as Record<string, string>;
+  const img = s.hero_image ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/media/${s.hero_image}` : undefined;
+  const clean = (v?: string | null) => (v && v.trim() ? v : undefined);
+  return {
+    seoTitle: clean(data.seo_title),
+    seoDescription: clean(data.seo_description),
+    eyebrow: clean(s.eyebrow),
+    headline: clean(s.headline),
+    intro: clean(s.intro),
+    heroImage: img,
+    heroAlt: clean(s.hero_alt),
+  };
+}
+
+/** Metadata for a static page, with any CMS SEO edits applied. */
+export async function pageMetadata(path: string, fallback: Metadata): Promise<Metadata> {
+  const o = await getPageOverride(path);
+  return {
+    ...fallback,
+    ...(o.seoTitle ? { title: o.seoTitle } : {}),
+    ...(o.seoDescription ? { description: o.seoDescription } : {}),
+    alternates: { canonical: path },
+  };
+}

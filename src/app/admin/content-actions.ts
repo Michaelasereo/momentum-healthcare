@@ -3,6 +3,7 @@
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireStaff, slugify, textToBlocks } from "@/lib/admin";
+import { cleanArticleHtml } from "@/lib/rich-text";
 
 const s = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const orNull = (v: string) => (v ? v : null);
@@ -38,7 +39,7 @@ export async function savePost(f: FormData) {
     category: orNull(s(f, "category")),
     author_name: orNull(s(f, "author_name")),
     read_minutes: Number(s(f, "read_minutes")) || null,
-    body: textToBlocks(s(f, "body")),
+    body: f.has("body_html") ? [{ type: "html", html: cleanArticleHtml(s(f, "body_html")) }] : textToBlocks(s(f, "body")),
     seo_title: orNull(s(f, "seo_title")),
     seo_description: orNull(s(f, "seo_description")),
     cover_alt: orNull(s(f, "cover_alt")),
@@ -140,4 +141,53 @@ export async function deleteItem(f: FormData) {
   if (error) throw new Error(error.message);
   updateTag(tag);
   redirect(`/admin/${type}`);
+}
+
+/* ── Pages (hero copy, hero image and SEO per route) ── */
+export async function savePage(f: FormData) {
+  const { db, staff } = await requireStaff(["admin", "operations"]);
+  const path = s(f, "path");
+  const cover = await uploadCover(db, f, "pages");
+  const { data: existing } = await db.from("pages").select("sections").eq("path", path).maybeSingle();
+  const prev = (existing?.sections ?? {}) as Record<string, string>;
+  const sections = {
+    eyebrow: s(f, "eyebrow"),
+    headline: s(f, "headline"),
+    intro: s(f, "intro"),
+    hero_alt: s(f, "cover_alt"),
+    hero_image: f.get("remove_image") === "on" ? "" : cover ?? prev.hero_image ?? "",
+  };
+  const { error } = await db.from("pages").upsert(
+    {
+      path,
+      title: s(f, "title") || path,
+      seo_title: orNull(s(f, "seo_title")),
+      seo_description: orNull(s(f, "seo_description")),
+      sections,
+      status: s(f, "status") === "published" ? "published" : "draft",
+      updated_by: staff.id,
+    },
+    { onConflict: "path" },
+  );
+  if (error) throw new Error(error.message);
+  updateTag("pages");
+  redirect(`/admin/pages/edit?path=${encodeURIComponent(path)}&saved=1`);
+}
+
+/* ── Settings ── */
+export async function saveSettings(f: FormData) {
+  const { db } = await requireStaff(["admin"]);
+  const data = {
+    email: s(f, "email"),
+    phone: s(f, "phone"),
+    address: s(f, "address"),
+    hours: s(f, "hours"),
+    calendlyUrl: s(f, "calendlyUrl"),
+    socials: { facebook: s(f, "facebook"), x: s(f, "x"), linkedin: s(f, "linkedin"), tiktok: s(f, "tiktok"), instagram: s(f, "instagram") },
+    stats: [0, 1, 2, 3].map((i) => ({ value: s(f, `stat_value_${i}`), label: s(f, `stat_label_${i}`) })).filter((x) => x.value && x.label),
+  };
+  const { error } = await db.from("site_settings").update({ data }).eq("id", 1);
+  if (error) throw new Error(error.message);
+  updateTag("settings");
+  redirect("/admin/settings?saved=1");
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { getPageOverride } from "@/lib/page-overrides";
 import { Button, Eyebrow } from "./ui";
 
 export type Crumb = { label: string; href?: string };
@@ -32,7 +33,8 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
   );
 }
 
-export function PageIntro({
+export async function PageIntro({
+  path,
   eyebrow,
   title,
   intro,
@@ -43,6 +45,8 @@ export function PageIntro({
   children,
 }: {
   icon?: React.ReactNode;
+  /** Route path; lets CMS → Pages override the eyebrow, headline, intro and hero image. */
+  path?: string;
   eyebrow?: string;
   title: string;
   intro?: string;
@@ -51,6 +55,16 @@ export function PageIntro({
   secondary?: { label: string; href: string };
   children?: React.ReactNode;
 }) {
+  const o = path ? await getPageOverride(path) : {};
+  eyebrow = o.eyebrow ?? eyebrow;
+  title = o.headline ?? title;
+  intro = o.intro ?? intro;
+  const hero = o.heroImage ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={o.heroImage} alt={o.heroAlt ?? ""} className="aspect-[4/3] w-full rounded-[var(--radius-card)] object-cover md:aspect-[1200/480]" />
+  ) : (
+    children
+  );
   return (
     <section className="section bg-surface pt-8 md:pt-12">
       <div className="container-site flex flex-col gap-8">
@@ -71,7 +85,7 @@ export function PageIntro({
             </div>
           )}
         </div>
-        {children}
+        {hero}
       </div>
     </section>
   );

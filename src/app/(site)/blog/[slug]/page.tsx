@@ -9,6 +9,7 @@ import { NewsletterBand } from "@/components/NewsletterBand";
 import { Button, Eyebrow, ImagePlaceholder, Photo, SectionHeading } from "@/components/ui";
 import { getPost, getPosts, postCard, type Block } from "@/lib/content";
 import { site } from "@/lib/site";
+import { tocFromBlocks } from "@/lib/rich-text";
 
 export async function generateStaticParams() {
   return (await getPosts()).map((p) => ({ slug: p.slug }));
@@ -25,6 +26,7 @@ function Body({ blocks }: { blocks: Block[] }) {
   return (
     <div className="flex flex-col gap-5 text-[17px] leading-[1.75] text-ink/90">
       {blocks.map((b, i) => {
+        if (b.type === "html") return <div key={i} className="rich" dangerouslySetInnerHTML={{ __html: b.html }} />;
         if (b.type === "h2")
           return (
             <h2 key={i} id={slugify(b.text)} className="mt-6 scroll-mt-28 text-2xl font-semibold text-ink">
@@ -56,7 +58,7 @@ async function Article({ params }: { params: PageProps<"/blog/[slug]">["params"]
   const post = await getPost(slug);
   if (!post) notFound();
   const related = (await getPosts()).filter((p) => p.slug !== slug).slice(0, 3);
-  const toc = post.body.filter((b): b is Extract<Block, { type: "h2" }> => b.type === "h2");
+  const toc = tocFromBlocks(post.body);
   const url = `${site.url}/blog/${post.slug}`;
   const jsonLd = {
     "@context": "https://schema.org",
@@ -101,7 +103,7 @@ async function Article({ params }: { params: PageProps<"/blog/[slug]">["params"]
               <div className="sticky top-28 flex flex-col gap-3 text-sm">
                 <p className="font-semibold">On this page</p>
                 {toc.map((h) => (
-                  <a key={h.text} href={`#${slugify(h.text)}`} className="text-muted hover:text-brand-blue">
+                  <a key={h.id} href={`#${h.id}`} className="text-muted hover:text-brand-blue">
                     {h.text}
                   </a>
                 ))}

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-overrides";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Breadcrumbs } from "@/components/PageIntro";
@@ -8,10 +9,12 @@ import { NewsletterBand } from "@/components/NewsletterBand";
 import { Eyebrow, ImagePlaceholder, Photo } from "@/components/ui";
 import { getPosts, postCard } from "@/lib/content";
 
-export const metadata: Metadata = {
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata("/blog", {
   title: "Blog",
   description: "Insights on digital health, healthcare operations, medical tourism and building the healthcare workforce.",
-};
+});
+}
 
 export default async function BlogPage() {
   const posts = await getPosts();

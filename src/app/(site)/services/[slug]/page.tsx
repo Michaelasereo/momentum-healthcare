@@ -26,6 +26,7 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
   return (
     <>
       <PageIntro
+        path={page.path}
         eyebrow={page.eyebrow}
         title={page.headline}
         intro={page.intro}

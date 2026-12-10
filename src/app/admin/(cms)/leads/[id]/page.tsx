@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { CheckCircle2 } from "lucide-react";
 import { updateLead } from "@/app/admin/admin-actions";
-import { Card, Field, PageHeader, StatusPill, input } from "@/components/admin/ui";
+import { Card, Field, PageHeader, StatusPill, ZohoPill, input } from "@/components/admin/ui";
 import { requireStaff, timeAgo } from "@/lib/admin";
 
 export default async function LeadDetail({ params, searchParams }: PageProps<"/admin/leads/[id]">) {
@@ -21,7 +21,11 @@ export default async function LeadDetail({ params, searchParams }: PageProps<"/a
   return (
     <>
       <PageHeader title={l.full_name} crumbs={[{ label: "Leads", href: "/admin/leads" }, { label: l.full_name }]}>
+        <ZohoPill status={l.zoho_status} />
         <StatusPill status={l.status} />
+        {process.env.NEXT_PUBLIC_ZOHO_CRM_URL && (
+          <a href={process.env.NEXT_PUBLIC_ZOHO_CRM_URL} target="_blank" rel="noopener noreferrer" className="rounded-full border border-line bg-white px-5 py-2.5 text-sm font-medium hover:border-brand-blue">Open Zoho</a>
+        )}
       </PageHeader>
       {saved && <p className="flex items-center gap-2 rounded-xl bg-tint-green px-4 py-3 text-sm font-medium text-[#047a3c]"><CheckCircle2 className="size-4" /> Lead updated.</p>}
       <div className="grid gap-6 xl:grid-cols-[1fr_360px]">

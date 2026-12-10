@@ -60,3 +60,18 @@ export async function refreshMedia() {
   await requireStaff(["admin", "operations"]);
   updateTag("media");
 }
+
+/* ── Inline images for the rich article editor ── */
+export async function uploadInlineImage(f: FormData): Promise<{ url: string } | { error: string }> {
+  const { db } = await requireStaff(["admin", "operations"]);
+  const file = f.get("file");
+  if (!(file instanceof File) || file.size === 0) return { error: "Choose an image." };
+  if (!file.type.startsWith("image/")) return { error: "That file is not an image." };
+  if (file.size > 4 * 1024 * 1024) return { error: "Images must be 4 MB or smaller." };
+  const path = `blog/inline/${crypto.randomUUID()}-${file.name.replace(/[^\w.-]/g, "_")}`;
+  const { error } = await db.storage.from("media").upload(path, file, { contentType: file.type });
+  if (error) return { error: `Upload failed: ${error.message}` };
+  await db.from("media").insert({ path, alt: String(f.get("alt") ?? "").trim() || null, folder: "blog" });
+  updateTag("media");
+  return { url: `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/media/${path}` };
+}

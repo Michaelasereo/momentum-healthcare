@@ -17,7 +17,8 @@ export type Block =
   | { type: "h2"; text: string }
   | { type: "p"; text: string }
   | { type: "quote"; text: string }
-  | { type: "list"; items: string[] };
+  | { type: "list"; items: string[] }
+  | { type: "html"; html: string };
 
 /* ── Blog ──────────────────────────────────────────────────────────────── */
 export type Post = {

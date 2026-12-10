@@ -1,27 +1,32 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-overrides";
 import { Suspense } from "react";
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { PageIntro } from "@/components/PageIntro";
 import { LeadForm } from "@/components/LeadForm";
 import { BookingEmbed, FAQ } from "@/components/sections";
 import { Button, SectionHeading } from "@/components/ui";
-import { site } from "@/lib/site";
+import { getSettings } from "@/lib/settings";
 
-export const metadata: Metadata = {
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata("/contact", {
   title: "Contact",
   description: "Get in touch with Momentum Healthcare about consulting, digital health products, partnerships or a demo.",
-};
+});
+}
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const st = await getSettings();
   const details = [
-    { icon: Mail, label: "Email", value: site.email, href: `mailto:${site.email}` },
-    { icon: Phone, label: "Phone", value: site.phone, href: `tel:${site.phone.replace(/\s/g, "")}` },
-    { icon: MapPin, label: "Office", value: `Office address, ${site.address}` },
-    { icon: Clock, label: "Hours", value: "Monday to Friday, 9:00 to 17:00 WAT" },
+    { icon: Mail, label: "Email", value: st.email, href: `mailto:${st.email}` },
+    { icon: Phone, label: "Phone", value: st.phone, href: `tel:${st.phone.replace(/\s/g, "")}` },
+    { icon: MapPin, label: "Office", value: st.address },
+    { icon: Clock, label: "Hours", value: st.hours },
   ];
   return (
     <>
       <PageIntro
+        path="/contact"
         eyebrow="Get in touch"
         title="How can we help?"
         intro="Choose the type of enquiry so your message reaches the right team."
@@ -62,7 +67,7 @@ export default function ContactPage() {
             ))}
             <iframe
               title="Momentum Healthcare office location"
-              src="https://maps.google.com/maps?q=Lagos%2C%20Nigeria&z=11&output=embed"
+              src={`https://maps.google.com/maps?q=${encodeURIComponent(st.address)}&z=13&output=embed`}
               loading="lazy"
               className="mt-2 aspect-[4/3] w-full rounded-[var(--radius-card)] border border-line"
             />

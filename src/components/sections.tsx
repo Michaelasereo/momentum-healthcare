@@ -1,4 +1,5 @@
 import { getMediaFolder } from "@/lib/content";
+import { getSettings } from "@/lib/settings";
 import { Button, SectionHeading } from "./ui";
 
 /** Client logos, uploaded to the "Client logos" folder of the CMS media library. */
@@ -115,8 +116,8 @@ export function NumberedCards({ items }: { items: { title: string; body: string 
 }
 
 /** Calendly booking embed; set NEXT_PUBLIC_CALENDLY_URL to the custom booking page. */
-export function BookingEmbed({ title = "Book a time" }: { title?: string }) {
-  const url = process.env.NEXT_PUBLIC_CALENDLY_URL;
+export async function BookingEmbed({ title = "Book a time" }: { title?: string }) {
+  const url = (await getSettings()).calendlyUrl;
   if (!url) {
     return (
       <div className="grid min-h-[420px] place-items-center rounded-[var(--radius-card)] border border-dashed border-line bg-white p-8 text-center text-sm text-muted">

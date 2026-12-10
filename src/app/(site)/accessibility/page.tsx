@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-overrides";
 import { LegalPage } from "@/components/LegalPage";
 
 const intro = "Our commitment to making this website usable for everyone.";
-export const metadata: Metadata = { title: "Accessibility", description: intro };
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata("/accessibility", { title: "Accessibility", description: intro });
+}
 
 export default function AccessibilityPage() {
   return (
     <LegalPage
+      path="/accessibility"
       title="Accessibility"
       intro={intro}
       updated="December 2026"
