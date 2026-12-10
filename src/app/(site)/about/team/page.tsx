@@ -1,0 +1,22 @@
+import type { Metadata } from "next";
+import { PageIntro } from "@/components/PageIntro";
+import { ComingNext } from "@/components/ComingNext";
+
+export const metadata: Metadata = {
+  title: "Our Team",
+  description: "Behind every meaningful solution is a team of people committed to making it happen. Our team brings together different professional backgrounds, skills and areas of expertise, united by a shared interest in healthcare development and innovation.",
+};
+
+export default function TeamPage() {
+  return (
+    <>
+      <PageIntro
+        eyebrow="Our team"
+        title="The People Behind Momentum"
+        intro="Behind every meaningful solution is a team of people committed to making it happen. Our team brings together different professional backgrounds, skills and areas of expertise, united by a shared interest in healthcare development and innovation."
+        crumbs={[{ label: "About Us", href: "/about" }, { label: "Our Team" }]}
+      />
+      <ComingNext section="Our Team" />
+    </>
+  );
+}

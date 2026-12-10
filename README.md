@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Momentum Healthcare website
 
-## Getting Started
+Next.js 16 (App Router, Cache Components) · TypeScript · Tailwind CSS 4 · Supabase
 
-First, run the development server:
-
+## Run locally
 ```bash
+cp .env.example .env.local   # add Supabase keys
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Supabase setup
+1. Create a project, then run `supabase/migrations/0001_init.sql` in the SQL editor (or `supabase db push`).
+2. Invite the first staff user in Auth, then insert their row:
+   `insert into staff (id, full_name, role) values ('<auth user id>', 'Name', 'admin');`
+3. Roles: **admin** (everything), **operations** (pages, blog, projects, reports, careers, media), **sales** (leads).
+4. Storage buckets `media`, `reports` (public) and `cvs` (private) are created by the migration.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Structure
+- `src/app/(site)` – public website (36 pages from the Figma hi-fi + mobile designs)
+- `src/app/admin` – CMS (login done; dashboard, editors and leads next)
+- `src/lib/site.ts` – navigation, services, products (single source of truth)
+- `src/lib/pages.ts` – hero copy per route, used for metadata and the sitemap
+- `src/lib/content.ts` – cached Supabase reads with placeholders until content is published
+- `src/app/actions.ts` – newsletter / contact / demo submissions → Supabase `leads` + optional Zoho webhook
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## SEO and AI crawlers
+Server-rendered HTML, per-page metadata, `sitemap.xml`, `robots.txt` (AI crawlers allowed, `/admin` blocked),
+`/llms.txt`, and JSON-LD (Organization, SoftwareApplication on product pages).
 
-## Learn More
+## Integrations
+- **Chat**: Zoho SalesIQ — set `NEXT_PUBLIC_ZOHO_SALESIQ_WIDGET_CODE`
+- **Booking**: custom Calendly — set `NEXT_PUBLIC_CALENDLY_URL`
+- **Marketing**: Zoho Marketing Plus — set `ZOHO_WEBHOOK_URL` to forward form submissions
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Assets to replace
+- `public/ndpr-audit-2025.png` — the NDPR Audit badge (placeholder in the repo)
+- Image placeholders (hero, client logos, team, projects) — upload through the CMS media library
