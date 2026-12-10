@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useId } from "react";
 import { subscribeToNewsletter, type FormState } from "@/app/actions";
 
 export function NewsletterForm() {
+  const id = useId();
   const [state, action, pending] = useActionState<FormState, FormData>(subscribeToNewsletter, null);
 
   if (state?.ok) {
@@ -12,11 +13,11 @@ export function NewsletterForm() {
 
   return (
     <form action={action} className="flex gap-2">
-      <label htmlFor="newsletter-email" className="sr-only">
+      <label htmlFor={id} className="sr-only">
         Email address
       </label>
       <input
-        id="newsletter-email"
+        id={id}
         name="email"
         type="email"
         required

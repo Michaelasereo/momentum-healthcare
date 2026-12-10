@@ -39,8 +39,10 @@ export function PageIntro({
   crumbs,
   primary,
   secondary,
+  icon,
   children,
 }: {
+  icon?: React.ReactNode;
   eyebrow?: string;
   title: string;
   intro?: string;
@@ -54,6 +56,7 @@ export function PageIntro({
       <div className="container-site flex flex-col gap-8">
         <Breadcrumbs items={crumbs} />
         <div className="flex max-w-[820px] flex-col gap-5">
+          {icon}
           {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
           <h1 className="text-[34px] font-semibold leading-[1.1] tracking-[-0.02em] md:text-[56px]">{title}</h1>
           {intro && <p className="text-base leading-relaxed text-muted md:text-lg">{intro}</p>}

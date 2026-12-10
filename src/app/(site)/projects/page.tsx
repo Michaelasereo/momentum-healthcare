@@ -1,22 +1,44 @@
 import type { Metadata } from "next";
 import { PageIntro } from "@/components/PageIntro";
-import { ComingNext } from "@/components/ComingNext";
+import { ArticleCard } from "@/components/cards";
+import { FilterGrid } from "@/components/FilterGrid";
+import { ClosingCTA } from "@/components/sections";
+import { getProjects, projectCard } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Projects",
-  description: "A selection of consulting, software and media projects delivered for healthcare organisations.",
+  description: "Consulting, software, media, training and medical tourism projects delivered by Momentum Healthcare.",
 };
 
-export default function ProjectsPage() {
+export default async function ProjectsPage() {
+  const projects = await getProjects();
   return (
     <>
       <PageIntro
         eyebrow="Projects"
         title="Work we have delivered"
-        intro="A selection of consulting, software and media projects delivered for healthcare organisations."
+        intro="A selection of consulting, software, media and training projects delivered for healthcare organisations."
         crumbs={[{ label: "Resources" }, { label: "Projects" }]}
       />
-      <ComingNext section="Projects" />
+      <section className="section">
+        <div className="container-site">
+          <FilterGrid
+            tabs={["All", "Consulting", "Software", "Implementation", "Training", "Media"]}
+            placeholder="Search projects"
+            items={projects.map((p) => ({
+              key: p.slug,
+              category: p.category,
+              text: `${p.title} ${p.service} ${p.sector}`,
+              node: <ArticleCard item={projectCard(p)} />,
+            }))}
+          />
+        </div>
+      </section>
+      <ClosingCTA
+        title="Have a similar project in mind?"
+        intro="Tell us about it and we will put you in touch with the right team."
+        primary={{ label: "Discuss a similar project", href: "/contact" }}
+      />
     </>
   );
 }

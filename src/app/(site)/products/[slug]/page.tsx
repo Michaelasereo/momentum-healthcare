@@ -45,11 +45,8 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
         crumbs={[{ label: "Products", href: "/products" }, { label: product.title }]}
         primary={{ label: "Request a demo", href: `/request-a-demo?product=${product.slug}` }}
         secondary={{ label: "Documentation and training", href: "#resources" }}
-      >
-        <div className="order-first -mb-2">
-          <ProductSymbol glyph={product.glyph} badge={product.badge} size={72} title={`${product.title} symbol`} />
-        </div>
-      </PageIntro>
+        icon={<ProductSymbol glyph={product.glyph} badge={product.badge} size={72} title={`${product.title} symbol`} />}
+      />
 
       <section className="section">
         <div className="container-site flex flex-col gap-10">

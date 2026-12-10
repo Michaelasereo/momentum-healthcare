@@ -1,22 +1,21 @@
 import type { Metadata } from "next";
-import { PageIntro } from "@/components/PageIntro";
-import { ComingNext } from "@/components/ComingNext";
+import { LegalPage } from "@/components/LegalPage";
 
-export const metadata: Metadata = {
-  title: "Accessibility",
-  description: "Our commitment to making this website usable for everyone.",
-};
+const intro = "Our commitment to making this website usable for everyone.";
+export const metadata: Metadata = { title: "Accessibility", description: intro };
 
 export default function AccessibilityPage() {
   return (
-    <>
-      <PageIntro
-        eyebrow="Legal"
-        title="Accessibility"
-        intro="Our commitment to making this website usable for everyone."
-        crumbs={[{ label: "Accessibility" }]}
-      />
-      <ComingNext section="Accessibility" />
-    </>
+    <LegalPage
+      title="Accessibility"
+      intro={intro}
+      updated="December 2026"
+      sections={[
+        { heading: "Our commitment", body: "We want everyone to be able to use this website, including people who use screen readers, keyboard navigation or magnification." },
+        { heading: "Standards we follow", body: "We aim to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA." },
+        { heading: "Known limitations", body: "Some third-party content, such as embedded booking calendars and maps, may not be fully accessible. Contact us and we will help you another way." },
+        { heading: "Report an issue", body: "If something on this website is hard to use, email hello@momentumhealthcare.org and we will respond within five working days." },
+      ]}
+    />
   );
 }
