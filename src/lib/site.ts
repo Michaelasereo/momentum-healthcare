@@ -6,7 +6,7 @@ export type Accent = "blue" | "red" | "yellow" | "green";
 
 export const site = {
   name: "Momentum Healthcare",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://momentumhealthcare.org",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.momentumhealthcare.org",
   description:
     "Momentum Healthcare is a healthcare services and technology organisation supporting the growth of the healthcare industry through consulting, digital health software, health media, training and medical tourism.",
   email: "hello@momentumhealthcare.org",

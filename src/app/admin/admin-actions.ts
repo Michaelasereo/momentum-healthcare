@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { requireStaff, serviceClient } from "@/lib/admin";
 
@@ -39,7 +40,10 @@ export async function inviteUser(f: FormData) {
   const full_name = s(f, "full_name");
   if (!email || !full_name || !["admin", "operations", "sales"].includes(role)) redirect("/admin/users?error=missing");
   const admin = serviceClient();
-  const origin = process.env.NEXT_PUBLIC_SITE_URL ?? "";
+  // Use the address the admin is on, so invites work before and after the domain switch.
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  const origin = host ? `${h.get("x-forwarded-proto") ?? "https"}://${host}` : (process.env.NEXT_PUBLIC_SITE_URL ?? "");
   const { data, error } = await admin.auth.admin.inviteUserByEmail(email, { redirectTo: `${origin}/admin/login/set-password` });
   if (error) redirect(`/admin/users?error=${encodeURIComponent(error.message)}`);
   await admin.from("staff").upsert({ id: data.user.id, full_name, role });
