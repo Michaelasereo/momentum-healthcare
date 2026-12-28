@@ -2,14 +2,14 @@ import type { Accent, ProductGlyph } from "@/lib/site";
 
 // The Momentum "M + dots" mark with a product badge, matching the
 // Product Symbol components in Figma.
-const BADGE: Record<Accent, string> = {
+export const BADGE: Record<Accent, string> = {
   red: "#EB0045",
   blue: "#034CAF",
   yellow: "#F8B90E",
   green: "#04B256",
 };
 
-const GLYPHS: Record<ProductGlyph, React.ReactNode> = {
+export const GLYPHS: Record<ProductGlyph, React.ReactNode> = {
   cross: (
     <>
       <path d="M12 5v14" />
@@ -86,6 +86,48 @@ export function ProductSymbol({
         strokeLinecap="round"
         strokeLinejoin="round"
       >
+        {GLYPHS[glyph]}
+      </g>
+    </svg>
+  );
+}
+
+/**
+ * Product logo lockup: Momentum wordmark + product folder (e.g. "EMR") + product badge,
+ * as supplied by the client.
+ */
+export function ProductLogo({
+  glyph,
+  badge,
+  label,
+  title,
+  className = "",
+}: {
+  glyph: ProductGlyph;
+  badge: Accent;
+  label: string;
+  title: string;
+  className?: string;
+}) {
+  const fg = badge === "yellow" ? "#0B1B33" : "#FFFFFF";
+  const blue = "#034CAF";
+  const fs = label.length > 3 ? 19 : 24;
+  return (
+    <svg viewBox="0 0 468 104" preserveAspectRatio="xMinYMid meet" className={className} role="img" aria-label={title}>
+      <image href="/momentum-wordmark.png" x="0" y="20" width="330" height="60" />
+      {/* folder back with tab */}
+      <path d="M352 24a7 7 0 0 1 7-7h22l9 10h40a7 7 0 0 1 7 7v48a7 7 0 0 1-7 7h-71a7 7 0 0 1-7-7z" fill="#fff" stroke={blue} strokeWidth="5" strokeLinejoin="round" />
+      {/* red medical tab */}
+      <circle cx="362" cy="27" r="8.5" fill="#EB0045" stroke="#fff" strokeWidth="2" />
+      <path d="M362 22.5v9M357.5 27h9" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
+      {/* slanted front pocket */}
+      <path d="M346 45a5 5 0 0 1 5-5h90a4 4 0 0 1 3.9 4.9l-8.4 38a6 6 0 0 1-5.9 4.6H350a5 5 0 0 1-5-5z" fill="#fff" stroke={blue} strokeWidth="5" strokeLinejoin="round" />
+      <text x="392" y={label.length > 3 ? 71 : 73} textAnchor="middle" fontFamily="Inter Variable, Inter, Arial, sans-serif" fontWeight="800" fontSize={fs} fill={blue}>
+        {label}
+      </text>
+      {/* product badge */}
+      <circle cx="446" cy="82" r="19" fill={BADGE[badge]} stroke="#fff" strokeWidth="3.5" />
+      <g transform="translate(434.2 70.2) scale(0.98)" fill="none" stroke={fg} strokeWidth={glyph === "cross" ? 3 : 2.4} strokeLinecap="round" strokeLinejoin="round">
         {GLYPHS[glyph]}
       </g>
     </svg>

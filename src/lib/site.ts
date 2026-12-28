@@ -84,12 +84,15 @@ export type Product = {
   short: string;
   glyph: ProductGlyph;
   badge: Accent;
+  /** Word in the folder of the product logo lockup, e.g. "EMR". */
+  logoLabel: string;
   screens: { src: string; caption: string }[];
 };
 
 export const products: Product[] = [
   {
     slug: "multi-specialist-hospital",
+    logoLabel: "EMR",
     title: "Multi-Specialist Hospital EMR",
     navTitle: "Multi-specialist Hospital",
     short: "Operations and clinical workflows for multi-specialist hospitals.",
@@ -102,6 +105,7 @@ export const products: Product[] = [
   },
   {
     slug: "dental-emr",
+    logoLabel: "EMR",
     title: "Dental EMR",
     navTitle: "Dental EMR",
     short: "Electronic medical records for dental practices and providers.",
@@ -114,6 +118,7 @@ export const products: Product[] = [
   },
   {
     slug: "pharmacy-management",
+    logoLabel: "ERP",
     title: "Retail and Wholesale Pharmacy",
     navTitle: "Pharmacy Management",
     short: "Stock, purchasing and sales for pharmacies and distributors.",
@@ -126,6 +131,7 @@ export const products: Product[] = [
   },
   {
     slug: "gym-and-spa-management",
+    logoLabel: "ERP",
     title: "Gym and Spa Management",
     navTitle: "Gym and Spa Management",
     short: "Memberships, bookings and payments for wellness facilities.",
@@ -138,6 +144,7 @@ export const products: Product[] = [
   },
   {
     slug: "physiotherapy-emr",
+    logoLabel: "EMR",
     title: "Physiotherapy EMR",
     navTitle: "Physiotherapy EMR",
     short: "Records, assessments and treatment plans for physio clinics.",
@@ -150,6 +157,7 @@ export const products: Product[] = [
   },
   {
     slug: "occupational-health",
+    logoLabel: "EMR",
     title: "Occupational Health Management",
     navTitle: "Occupational Health",
     short: "Employee health records for HSE and occupational medicine teams.",

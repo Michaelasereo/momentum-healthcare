@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { PageIntro } from "@/components/PageIntro";
-import { ProductSymbol } from "@/components/ProductSymbol";
+import { ProductLogo } from "@/components/ProductSymbol";
 import { SectionHeading } from "@/components/ui";
 import { DocsResources, FeatureList, WorkflowSteps } from "@/components/ProductSections";
 import { ClientLogos, ClosingCTA, FAQ } from "@/components/sections";
@@ -46,7 +46,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
         crumbs={[{ label: "Products", href: "/products" }, { label: product.title }]}
         primary={{ label: "Request a demo", href: `/request-a-demo?product=${product.slug}` }}
         secondary={{ label: "Documentation and training", href: "#resources" }}
-        icon={<ProductSymbol glyph={product.glyph} badge={product.badge} size={72} title={`${product.title} symbol`} />}
+        icon={<ProductLogo glyph={product.glyph} badge={product.badge} label={product.logoLabel} title={`Momentum ${product.title} logo`} className="h-14 w-[252px] md:h-16 md:w-[288px]" />}
       />
 
       <section className="section">
