@@ -92,44 +92,57 @@ export function ProductSymbol({
   );
 }
 
-/**
- * Product logo lockup: Momentum wordmark + product folder (e.g. "EMR") + product badge,
- * as supplied by the client.
- */
-export function ProductLogo({
-  glyph,
-  badge,
-  label,
-  title,
-  className = "",
-}: {
-  glyph: ProductGlyph;
-  badge: Accent;
-  label: string;
-  title: string;
-  className?: string;
-}) {
+/** Folder ("EMR"/"ERP") + product badge, drawn at x = 346–465 in a 104-high box. */
+function FolderBadge({ glyph, badge, label }: { glyph: ProductGlyph; badge: Accent; label: string }) {
   const fg = badge === "yellow" ? "#0B1B33" : "#FFFFFF";
   const blue = "#034CAF";
-  const fs = label.length > 3 ? 19 : 24;
+  const long = label.length > 3;
   return (
-    <svg viewBox="0 0 468 104" preserveAspectRatio="xMinYMid meet" className={className} role="img" aria-label={title}>
-      <image href="/momentum-wordmark.png" x="0" y="20" width="330" height="60" />
-      {/* folder back with tab */}
+    <>
       <path d="M352 24a7 7 0 0 1 7-7h22l9 10h40a7 7 0 0 1 7 7v48a7 7 0 0 1-7 7h-71a7 7 0 0 1-7-7z" fill="#fff" stroke={blue} strokeWidth="5" strokeLinejoin="round" />
-      {/* red medical tab */}
       <circle cx="362" cy="27" r="8.5" fill="#EB0045" stroke="#fff" strokeWidth="2" />
       <path d="M362 22.5v9M357.5 27h9" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
-      {/* slanted front pocket */}
       <path d="M346 45a5 5 0 0 1 5-5h90a4 4 0 0 1 3.9 4.9l-8.4 38a6 6 0 0 1-5.9 4.6H350a5 5 0 0 1-5-5z" fill="#fff" stroke={blue} strokeWidth="5" strokeLinejoin="round" />
-      <text x="392" y={label.length > 3 ? 71 : 73} textAnchor="middle" fontFamily="Inter Variable, Inter, Arial, sans-serif" fontWeight="800" fontSize={fs} fill={blue}>
+      <text x="392" y={long ? 71 : 73} textAnchor="middle" fontFamily="Inter Variable, Inter, Arial, sans-serif" fontWeight="800" fontSize={long ? 19 : 24} fill={blue}>
         {label}
       </text>
-      {/* product badge */}
       <circle cx="446" cy="82" r="19" fill={BADGE[badge]} stroke="#fff" strokeWidth="3.5" />
       <g transform="translate(434.2 70.2) scale(0.98)" fill="none" stroke={fg} strokeWidth={glyph === "cross" ? 3 : 2.4} strokeLinecap="round" strokeLinejoin="round">
         {GLYPHS[glyph]}
       </g>
-    </svg>
+    </>
+  );
+}
+
+/**
+ * Product logo lockup as supplied by the client: Momentum wordmark + product folder + badge.
+ * On small screens the wordmark is replaced by the Momentum "M + dots" mark.
+ */
+export function ProductLogo({ glyph, badge, label, title }: { glyph: ProductGlyph; badge: Accent; label: string; title: string }) {
+  return (
+    <span role="img" aria-label={title} className="inline-flex">
+      {/* Compact: M + dots */}
+      <svg viewBox="0 0 230 104" preserveAspectRatio="xMinYMid meet" aria-hidden className="h-14 w-[124px] md:hidden">
+        <g transform="translate(2 4) scale(0.98)">
+          {[
+            ["#EB0045", 17.5],
+            ["#034CAF", 39],
+            ["#F8B90E", 60.5],
+            ["#04B256", 82],
+          ].map(([c, x]) => (
+            <circle key={String(x)} cx={x as number} cy={15} r={10.75} fill={c as string} />
+          ))}
+          <path d="M6 32 H23 L50 76 L77 32 H94 V100 H78 V58 L56 94 H44 L22 58 V100 H6 Z" fill="#034CAF" />
+        </g>
+        <g transform="translate(-238 0)">
+          <FolderBadge glyph={glyph} badge={badge} label={label} />
+        </g>
+      </svg>
+      {/* Full: wordmark */}
+      <svg viewBox="0 0 468 104" preserveAspectRatio="xMinYMid meet" aria-hidden className="hidden h-16 w-[288px] md:block">
+        <image href="/momentum-wordmark.png" x="0" y="20" width="330" height="60" />
+        <FolderBadge glyph={glyph} badge={badge} label={label} />
+      </svg>
+    </span>
   );
 }
