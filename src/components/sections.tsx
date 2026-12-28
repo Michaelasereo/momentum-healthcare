@@ -15,25 +15,35 @@ export async function ClientLogos({
   tone?: "surface" | "white";
 }) {
   const logos = await getMediaFolder("clients");
-  const tile = `grid h-20 place-items-center rounded-xl px-5 md:h-24 ${tone === "surface" ? "bg-white" : "bg-surface"}`;
+  const tile = `grid h-20 w-40 shrink-0 place-items-center rounded-xl px-5 md:h-24 md:w-52 ${tone === "surface" ? "bg-white" : "bg-surface"}`;
+  const items: { key: string; node: React.ReactNode }[] = logos.length
+    ? logos.map((l) => ({
+        key: l.url,
+        // eslint-disable-next-line @next/next/no-img-element
+        node: <img src={l.url} alt={l.alt} loading="lazy" className="max-h-12 w-auto max-w-full object-contain md:max-h-14" />,
+      }))
+    : Array.from({ length: count }, (_, i) => ({ key: String(i), node: <span className="text-sm text-muted">Client logo</span> }));
+  // Repeat short lists so one copy is wider than the screen, then render it twice for a seamless loop.
+  const row = Array.from({ length: Math.max(1, Math.ceil(8 / items.length)) }, () => items).flat();
+  const list = (copy: number) => (
+    <ul aria-hidden={copy > 0 || undefined} className="flex shrink-0 gap-4 pr-4 md:gap-6 md:pr-6">
+      {row.map((it, i) => (
+        <li key={`${copy}-${i}-${it.key}`} className={tile}>
+          {copy > 0 || i >= items.length ? <span aria-hidden>{it.node}</span> : it.node}
+        </li>
+      ))}
+    </ul>
+  );
   return (
     <section className={`section ${tone === "surface" ? "bg-surface" : ""}`}>
       <div className="container-site flex flex-col gap-10">
         <SectionHeading align="center" title={title} intro={intro} />
-        <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
-          {logos.length
-            ? logos.map((l) => (
-                <li key={l.url} className={tile}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={l.url} alt={l.alt} loading="lazy" className="max-h-12 w-auto max-w-full object-contain md:max-h-14" />
-                </li>
-              ))
-            : Array.from({ length: count }, (_, i) => (
-                <li key={i} className={`${tile} text-sm text-muted`}>
-                  Client logo
-                </li>
-              ))}
-        </ul>
+      </div>
+      <div className="logo-marquee mt-10 overflow-hidden" style={{ ["--marquee-duration" as string]: `${row.length * 3.5}s` }}>
+        <div className="logo-marquee-track flex w-max">
+          {list(0)}
+          {list(1)}
+        </div>
       </div>
     </section>
   );

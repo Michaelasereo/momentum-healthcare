@@ -54,3 +54,16 @@ body {
 .rich hr { border: 0; border-top: 1px solid var(--color-line); margin: 1rem 0; }
 .rich img.ProseMirror-selectednode { outline: 3px solid var(--color-brand-blue); }
 .ProseMirror p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: var(--color-muted); float: left; height: 0; pointer-events: none; }
+
+/* Client logo marquee: scrolls continuously, pauses on hover, static for reduced motion */
+.logo-marquee {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+.logo-marquee-track { animation: logo-marquee var(--marquee-duration, 40s) linear infinite; }
+.logo-marquee:hover .logo-marquee-track { animation-play-state: paused; }
+@keyframes logo-marquee { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .logo-marquee-track { animation: none; }
+  .logo-marquee { overflow-x: auto; }
+}
