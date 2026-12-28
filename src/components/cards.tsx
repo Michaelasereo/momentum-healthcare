@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Layers } from "lucide-react";
 import { accentClasses, type Product, type Service } from "@/lib/site";
-import { ProductSymbol } from "./ProductSymbol";
+import { ProductLogo } from "./ProductSymbol";
 import { ImagePlaceholder, Photo } from "./ui";
 import type { PhotoRef } from "@/lib/photos";
 
@@ -28,14 +28,16 @@ export function ProductItem({ product }: { product: Product }) {
   return (
     <Link
       href={`/products/${product.slug}`}
-      className="group flex items-center gap-4 rounded-[var(--radius-card)] border border-line bg-white p-5 transition hover:border-brand-blue/40 hover:shadow-lg hover:shadow-navy/5"
+      className="group flex flex-col gap-5 rounded-[var(--radius-card)] border border-line bg-white p-5 transition hover:border-brand-blue/40 hover:shadow-lg hover:shadow-navy/5 md:p-6"
     >
-      <ProductSymbol glyph={product.glyph} badge={product.badge} size={56} />
-      <span className="flex flex-1 flex-col gap-1">
+      <span className="flex items-center justify-between gap-4">
+        <ProductLogo glyph={product.glyph} badge={product.badge} label={product.logoLabel} title={`Momentum ${product.title} logo`} size="sm" />
+        <ArrowRight className="size-5 shrink-0 transition group-hover:translate-x-0.5 group-hover:text-brand-blue" aria-hidden />
+      </span>
+      <span className="flex flex-col gap-1">
         <span className="font-semibold leading-snug">{product.title}</span>
         <span className="text-sm leading-relaxed text-muted">{product.short}</span>
       </span>
-      <ArrowRight className="size-5 shrink-0 transition group-hover:translate-x-0.5 group-hover:text-brand-blue" aria-hidden />
     </Link>
   );
 }

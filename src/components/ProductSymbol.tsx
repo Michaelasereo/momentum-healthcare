@@ -118,11 +118,25 @@ function FolderBadge({ glyph, badge, label }: { glyph: ProductGlyph; badge: Acce
  * Product logo lockup as supplied by the client: Momentum wordmark + product folder + badge.
  * On small screens the wordmark is replaced by the Momentum "M + dots" mark.
  */
-export function ProductLogo({ glyph, badge, label, title }: { glyph: ProductGlyph; badge: Accent; label: string; title: string }) {
+export function ProductLogo({
+  glyph,
+  badge,
+  label,
+  title,
+  size = "lg",
+}: {
+  glyph: ProductGlyph;
+  badge: Accent;
+  label: string;
+  title: string;
+  size?: "sm" | "lg";
+}) {
+  const compact = size === "sm" ? "h-11 w-[97px]" : "h-14 w-[124px]";
+  const full = size === "sm" ? "h-11 w-[198px]" : "h-16 w-[288px]";
   return (
     <span role="img" aria-label={title} className="inline-flex">
       {/* Compact: M + dots */}
-      <svg viewBox="0 0 230 104" preserveAspectRatio="xMinYMid meet" aria-hidden className="h-14 w-[124px] md:hidden">
+      <svg viewBox="0 0 230 104" preserveAspectRatio="xMinYMid meet" aria-hidden className={`${compact} md:hidden`}>
         <g transform="translate(2 4) scale(0.98)">
           {[
             ["#EB0045", 17.5],
@@ -139,7 +153,7 @@ export function ProductLogo({ glyph, badge, label, title }: { glyph: ProductGlyp
         </g>
       </svg>
       {/* Full: wordmark */}
-      <svg viewBox="0 0 468 104" preserveAspectRatio="xMinYMid meet" aria-hidden className="hidden h-16 w-[288px] md:block">
+      <svg viewBox="0 0 468 104" preserveAspectRatio="xMinYMid meet" aria-hidden className={`hidden ${full} md:block`}>
         <image href="/momentum-wordmark.png" x="0" y="20" width="330" height="60" />
         <FolderBadge glyph={glyph} badge={badge} label={label} />
       </svg>
