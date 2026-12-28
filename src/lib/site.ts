@@ -185,7 +185,14 @@ export const mainNav: NavItem[] = [
       { label: "Reports", href: "/reports" },
     ],
   },
-  { label: "Careers", href: "/careers" },
+  {
+    label: "Careers",
+    href: "/careers",
+    children: [
+      { label: "Careers at Momentum", href: "/careers" },
+      { label: "Roles at other companies", href: "/careers/other-companies" },
+    ],
+  },
 ];
 
 export const footerNav = {
