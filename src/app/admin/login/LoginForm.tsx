@@ -19,7 +19,14 @@ export function LoginForm() {
       password: String(form.get("password")),
     });
     setPending(false);
-    if (error) return setError("That email and password don't match.");
+    if (error) {
+      const msg = error.message.toLowerCase();
+      return setError(
+        msg.includes("invalid login") ? "That email and password don't match."
+        : msg.includes("not confirmed") ? "This email hasn't been confirmed yet. Confirm the user in Supabase, then try again."
+        : `Couldn't sign in: ${error.message}`,
+      );
+    }
     router.replace("/admin");
     router.refresh();
   }

@@ -6,7 +6,13 @@ const nextConfig: NextConfig = {
     remotePatterns: [{ protocol: "https", hostname: "images.pexels.com", pathname: "/photos/**" }],
   },
   // CV uploads go through a Server Action; Vercel caps request bodies at 4.5 MB.
-  experimental: { serverActions: { bodySizeLimit: "4mb" } },
+  experimental: {
+    serverActions: {
+      bodySizeLimit: "4mb",
+      // Forms work on every address the site is reachable at.
+      allowedOrigins: ["www.momentumhealthcare.org", "momentumhealthcare.org", "momentum-healthcare.vercel.app"],
+    },
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
