@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/page-overrides";
 import { Suspense } from "react";
-import { Clock, Mail, MapPin, Phone } from "lucide-react";
+import { Clock, Mail } from "lucide-react";
 import { PageIntro } from "@/components/PageIntro";
 import { LeadForm } from "@/components/LeadForm";
 import { BookingEmbed, FAQ } from "@/components/sections";
@@ -19,8 +19,6 @@ export default async function ContactPage() {
   const st = await getSettings();
   const details = [
     { icon: Mail, label: "Email", value: st.email, href: `mailto:${st.email}` },
-    { icon: Phone, label: "Phone", value: st.phone, href: `tel:${st.phone.replace(/\s/g, "")}` },
-    { icon: MapPin, label: "Office", value: st.address },
     { icon: Clock, label: "Hours", value: st.hours },
   ];
   return (
@@ -65,12 +63,6 @@ export default async function ContactPage() {
                 </div>
               </div>
             ))}
-            <iframe
-              title="Momentum Healthcare office location"
-              src={`https://maps.google.com/maps?q=${encodeURIComponent(st.address)}&z=13&output=embed`}
-              loading="lazy"
-              className="mt-2 aspect-[4/3] w-full rounded-[var(--radius-card)] border border-line"
-            />
           </aside>
         </div>
       </section>

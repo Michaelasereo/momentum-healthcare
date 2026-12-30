@@ -15,7 +15,7 @@ async function layout(heading: string, paragraphs: string[], cta?: { label: stri
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:16px;padding:32px">
 <tr><td><img src="${site.url}/momentum-wordmark.png" alt="Momentum Healthcare" width="160" style="display:block;margin-bottom:28px"/>
 <h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;color:#0b1b33">${heading}</h1>${body}${button}
-<p style="margin:24px 0 0;padding-top:20px;border-top:1px solid #dde4ef;font-size:13px;line-height:1.6;color:#4a5a73">Momentum Healthcare · ${esc(st.address)}<br/>${esc(st.phone)} · <a href="mailto:${esc(st.email)}" style="color:#034caf">${esc(st.email)}</a></p>
+<p style="margin:24px 0 0;padding-top:20px;border-top:1px solid #dde4ef;font-size:13px;line-height:1.6;color:#4a5a73">Momentum Healthcare · <a href="mailto:${esc(st.email)}" style="color:#034caf">${esc(st.email)}</a></p>
 </td></tr></table></td></tr></table></body></html>`;
 }
 
@@ -56,7 +56,7 @@ export async function sendLeadConfirmation(kind: "demo" | "contact", name: strin
   }
   return send(email, "We've received your message", await layout(
     `Thanks for getting in touch, ${first(name)}.`,
-    ["We've received your message and a member of our team will reply within one working day.", "If it's urgent, call us on the number below."],
+    ["We've received your message and a member of our team will reply within one working day."],
   ));
 }
 
