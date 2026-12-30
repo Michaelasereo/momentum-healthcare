@@ -7,6 +7,7 @@ import { SectionHeading } from "@/components/ui";
 import { DocsResources, FeatureList, WorkflowSteps } from "@/components/ProductSections";
 import { ClientLogos, ClosingCTA, FAQ } from "@/components/sections";
 import { productContent } from "@/lib/product-content";
+import { getPageOverride } from "@/lib/page-overrides";
 import { productIntros } from "@/lib/pages";
 import { products, site } from "@/lib/site";
 
@@ -26,6 +27,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
   const product = products.find((p) => p.slug === slug);
   if (!product) notFound();
   const c = productContent[slug];
+  const features = (await getPageOverride(`/products/${slug}`)).features ?? c?.features;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -63,11 +65,11 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
         </div>
       </section>
 
-      {c.features && (
+      {features && features.length > 0 && (
         <section className="section pt-0 md:pt-0">
           <div className="container-site flex flex-col gap-8">
             <SectionHeading eyebrow="Key features" title="What the product covers" />
-            <FeatureList features={c.features} />
+            <FeatureList features={features} />
           </div>
         </section>
       )}

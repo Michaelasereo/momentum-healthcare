@@ -144,6 +144,15 @@ export async function deleteItem(f: FormData) {
 }
 
 /* ── Pages (hero copy, hero image, FAQ and SEO per route) ── */
+function parseList(json: string) {
+  try {
+    const v = JSON.parse(json || "[]");
+    return Array.isArray(v) ? v.filter((x) => typeof x === "string" && x.trim()).map((x: string) => x.trim()).slice(0, 40) : [];
+  } catch {
+    return [];
+  }
+}
+
 function parseFaq(json: string) {
   try {
     const v = JSON.parse(json || "[]");
@@ -178,6 +187,7 @@ export async function savePage(f: FormData) {
           stats_intro: prev.stats_intro ?? "",
           stats_hidden: (prev as Record<string, unknown>).stats_hidden ?? false,
         }),
+    features: f.has("features_json") ? parseList(s(f, "features_json")) : (prev as Record<string, unknown>).features ?? [],
     icon: f.get("remove_icon") === "on" ? "" : icon ?? (prev as Record<string, string>).icon ?? "",
     faq: f.has("faq_json") ? parseFaq(s(f, "faq_json")) : (prev as Record<string, unknown>).faq ?? [],
   };

@@ -16,6 +16,8 @@ export type PageOverride = {
   statsTitle?: string;
   statsIntro?: string;
   statsHidden?: boolean;
+  /** Key features list on product pages. */
+  features?: string[];
 };
 
 /** Published edits made under CMS → Pages for a route (hero copy, hero image, SEO). */
@@ -47,6 +49,12 @@ export async function getPageOverride(path: string): Promise<PageOverride> {
     statsTitle: clean(s.stats_title),
     statsIntro: clean(s.stats_intro),
     statsHidden: raw.stats_hidden === true,
+    features: (() => {
+      const f = (data.sections as { features?: unknown } | null)?.features;
+      const list = Array.isArray(f) ? (f as unknown[]).filter((x): x is string => typeof x === "string" && x.trim() !== "") : [];
+      // An empty saved list hides the section; no saved list means "use the designed one".
+      return Array.isArray(f) ? list : undefined;
+    })(),
   };
 }
 

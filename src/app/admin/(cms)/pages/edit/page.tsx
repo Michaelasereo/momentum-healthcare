@@ -5,6 +5,8 @@ import { Card, Field, PageHeader, input } from "@/components/admin/ui";
 import { requireStaff } from "@/lib/admin";
 import { PAGE_REGISTRY } from "@/lib/page-registry";
 import { FaqEditor } from "@/components/admin/FaqEditor";
+import { ListEditor } from "@/components/admin/ListEditor";
+import { productContent } from "@/lib/product-content";
 import { defaultFaq } from "@/lib/faqs";
 import { services } from "@/lib/site";
 import { DEFAULT_SERVICE_STATS } from "@/lib/service-stats";
@@ -18,6 +20,9 @@ export default async function EditPage({ searchParams }: PageProps<"/admin/pages
   const { data: row } = await db.from("pages").select("*").eq("path", path).maybeSingle();
   const sec = (row?.sections ?? {}) as Record<string, string>;
   const designedFaq = defaultFaq(path);
+  const productSlug = path.match(/^\/products\/([\w-]+)$/)?.[1];
+  const designedFeatures = productSlug ? productContent[productSlug]?.features ?? [] : null;
+  const savedFeatures = ((row?.sections as { features?: string[] } | null)?.features ?? []) as string[];
   const isService = services.some((x) => `/services/${x.slug}` === path);
   const raw = (row?.sections ?? {}) as { stats?: { value: string; label: string }[]; stats_hidden?: boolean };
   const svcStats = raw.stats?.length ? raw.stats : DEFAULT_SERVICE_STATS.stats;
@@ -102,6 +107,14 @@ export default async function EditPage({ searchParams }: PageProps<"/admin/pages
                   </div>
                 ))}
               </div>
+            </div>
+          </Card>
+        )}
+        {designedFeatures && (
+          <Card title="Key features" className="xl:col-start-1">
+            <div className="flex flex-col gap-3">
+              <p className="text-sm text-muted">The &ldquo;What the product covers&rdquo; list on this product page. Keep each item short. Delete every item to hide the section.</p>
+              <ListEditor name="features_json" initial={savedFeatures} defaults={designedFeatures} itemLabel="Feature" />
             </div>
           </Card>
         )}
