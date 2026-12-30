@@ -34,7 +34,14 @@ export default async function EditPage({ searchParams }: PageProps<"/admin/pages
             <Field label="Eyebrow (small label above the headline)"><input name="eyebrow" defaultValue={sec.eyebrow ?? ""} className={input} /></Field>
             <Field label="Headline"><textarea name="headline" rows={2} defaultValue={sec.headline ?? ""} placeholder={entry.headline} className={`${input} text-lg font-semibold`} /></Field>
             <Field label="Intro"><textarea name="intro" rows={4} defaultValue={sec.intro ?? ""} placeholder={entry.intro} className={input} /></Field>
-            <Field label="Hero image" hint="Replaces the photo at the top of the page. Max 4 MB.">
+            <Field
+              label="Hero image"
+              hint={
+                path === "/"
+                  ? "Replaces the photo at the top of the home page. Upload 2400 × 1040 px (shown at 1200 × 520). On phones it is cropped to 4:3 from the centre, so keep people and key detail in the middle. JPG or WebP, max 4 MB."
+                  : "Replaces the photo at the top of this page. Upload 2400 × 960 px (shown at 1200 × 480). On phones it is cropped to 4:3 from the centre, so keep people and key detail in the middle. JPG or WebP, max 4 MB."
+              }
+            >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {img && <img src={img} alt="" className="aspect-[16/7] w-full rounded-xl object-cover" />}
               <input name="cover_file" type="file" accept="image/*" className={input} />

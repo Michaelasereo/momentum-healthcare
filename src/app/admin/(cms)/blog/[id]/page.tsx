@@ -55,7 +55,7 @@ export default async function EditPost({ params, searchParams }: PageProps<"/adm
     >
       <Card>
         <div className="flex flex-col gap-5">
-          <Field label="Cover image" hint="JPG, PNG or WebP. Upload a new file to replace the current one.">
+          <Field label="Cover image" hint="Upload 2400 × 1500 px (16:10). Lists show the full image; the article header crops top and bottom to a wide banner, so keep the subject in the middle. JPG or WebP, max 4 MB. Upload a new file to replace the current one.">
             {cover && (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={cover} alt="" className="aspect-[16/7] w-full rounded-xl object-cover" />

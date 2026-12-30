@@ -191,3 +191,36 @@ export async function saveSettings(f: FormData) {
   updateTag("settings");
   redirect("/admin/settings?saved=1");
 }
+
+/* ── Team ── */
+const TEAM_HINT_TABLE = "team_members";
+
+export async function saveTeamMember(f: FormData) {
+  const { db } = await requireStaff(["admin", "operations"]);
+  const id = s(f, "id");
+  const photo = await uploadCover(db, f, "team");
+  const linkedin = s(f, "linkedin");
+  const row = {
+    name: s(f, "name"),
+    role: orNull(s(f, "role")),
+    linkedin: linkedin ? (/^https?:\/\//.test(linkedin) ? linkedin : `https://${linkedin}`) : null,
+    photo_alt: orNull(s(f, "cover_alt")),
+    sort_order: Number(s(f, "sort_order")) || 0,
+    published: !f.has("published") || f.getAll("published").includes("on"),
+    ...(photo ? { photo_path: photo } : {}),
+    ...(f.get("remove_photo") === "on" ? { photo_path: null } : {}),
+  };
+  if (!row.name) throw new Error("Add the team member's name.");
+  const res = id ? await db.from(TEAM_HINT_TABLE).update(row).eq("id", id) : await db.from(TEAM_HINT_TABLE).insert(row);
+  if (res.error) throw new Error(res.error.message);
+  updateTag("team");
+  redirect(`/admin/team?saved=${id ? "updated" : "added"}`);
+}
+
+export async function deleteTeamMember(f: FormData) {
+  const { db } = await requireStaff(["admin", "operations"]);
+  const { error } = await db.from(TEAM_HINT_TABLE).delete().eq("id", s(f, "id"));
+  if (error) throw new Error(error.message);
+  updateTag("team");
+  redirect("/admin/team?saved=removed");
+}

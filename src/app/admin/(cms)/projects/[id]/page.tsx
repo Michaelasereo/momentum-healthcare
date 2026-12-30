@@ -45,7 +45,7 @@ export default async function EditProject({ params, searchParams }: PageProps<"/
     >
       <Card>
         <div className="flex flex-col gap-5">
-          <Field label="Cover image"><input name="cover_file" type="file" accept="image/*" className={input} /></Field>
+          <Field label="Cover image" hint="Upload 2400 × 1500 px (16:10). Lists show the full image; the project page crops top and bottom to a wide banner, so keep the subject in the middle. JPG or WebP, max 4 MB."><input name="cover_file" type="file" accept="image/*" className={input} /></Field>
           <Field label="Image description (alt text)"><input name="cover_alt" defaultValue={p?.cover_alt ?? ""} className={input} /></Field>
           <Field label="Title" hint="Project name and the outcome it delivered."><input name="title" required defaultValue={p?.title ?? ""} className={`${input} text-lg font-semibold`} /></Field>
           <Field label="Summary"><textarea name="summary" rows={2} defaultValue={p?.summary ?? ""} className={input} /></Field>

@@ -173,7 +173,14 @@ export const products: Product[] = [
 export type NavItem = { label: string; href: string; children?: { label: string; href: string }[] };
 
 export const mainNav: NavItem[] = [
-  { label: "About Us", href: "/about" },
+  {
+    label: "About Us",
+    href: "/about",
+    children: [
+      { label: "About Momentum", href: "/about" },
+      { label: "Our Team", href: "/about/team" },
+    ],
+  },
   {
     label: "Services",
     href: "/services",

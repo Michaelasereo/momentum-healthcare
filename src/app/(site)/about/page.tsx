@@ -6,6 +6,8 @@ import { PageIntro } from "@/components/PageIntro";
 import { Photo, SectionHeading } from "@/components/ui";
 import { ClientLogos, ClosingCTA, NumberedCards } from "@/components/sections";
 import { photos } from "@/lib/photos";
+import { TeamGrid } from "@/components/TeamGrid";
+import { getTeam } from "@/lib/team";
 
 const intro =
   "Momentum Healthcare is a healthcare services and technology organisation committed to supporting the growth and development of the healthcare industry through professional services, innovative solutions and strategic partnerships.";
@@ -23,7 +25,8 @@ const whatWeDo = [
   { title: "Our Products", href: "/products", body: "Specialised digital management solutions for hospitals, dental practices, pharmacies, gyms and spas, physiotherapy and occupational health." },
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const team = await getTeam();
   return (
     <>
       <PageIntro
@@ -99,6 +102,22 @@ export default function AboutPage() {
               </Link>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="section bg-surface">
+        <div className="container-site flex flex-col gap-10">
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <SectionHeading
+              eyebrow="Our team"
+              title="The people behind Momentum"
+              intro="A team with backgrounds across healthcare consulting, digital technology, marketing, business development and professional training."
+            />
+            <Link href="/about/team" className="inline-flex shrink-0 items-center gap-2 font-medium text-brand-blue hover:underline">
+              Meet the full team <ArrowRight className="size-4" aria-hidden />
+            </Link>
+          </div>
+          <TeamGrid members={team} limit={4} />
         </div>
       </section>
 

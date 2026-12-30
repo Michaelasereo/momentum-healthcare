@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/page-overrides";
 import { PageIntro } from "@/components/PageIntro";
-import { ImagePlaceholder, SectionHeading } from "@/components/ui";
+import { SectionHeading } from "@/components/ui";
+import { TeamGrid } from "@/components/TeamGrid";
+import { getTeam } from "@/lib/team";
 import { ClosingCTA } from "@/components/sections";
 
 const intro =
@@ -11,10 +13,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata("/about/team", { title: "Our Team", description: intro });
 }
 
-// Placeholder team until Momentum supplies names, roles, headshots and LinkedIn links (CMS-managed later).
-const team = Array.from({ length: 8 }, () => ({ name: "Full name", role: "Job title or department", linkedin: "" }));
-
-export default function TeamPage() {
+export default async function TeamPage() {
+  const team = await getTeam();
   return (
     <>
       <PageIntro
@@ -32,18 +32,7 @@ export default function TeamPage() {
             title="Meet the team"
             intro="From healthcare consulting and digital technology to media, business development and professional training, our people contribute different perspectives and capabilities."
           />
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
-            {team.map((m, i) => (
-              <li key={i} className="flex flex-col gap-3">
-                <ImagePlaceholder label="Headshot" className="aspect-[4/5] w-full" />
-                <div>
-                  <p className="font-semibold">{m.name}</p>
-                  <p className="text-sm text-muted">{m.role}</p>
-                </div>
-                <span className="text-sm font-medium text-brand-blue">LinkedIn</span>
-              </li>
-            ))}
-          </ul>
+          <TeamGrid members={team} />
         </div>
       </section>
 

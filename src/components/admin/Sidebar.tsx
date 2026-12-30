@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Briefcase, FileText, Settings, FileBarChart, FolderKanban, Image as ImageIcon, Inbox, LayoutDashboard, LogOut, Menu, Newspaper, Users, X } from "lucide-react";
+import { Briefcase, FileText, Settings, FileBarChart, UsersRound, FolderKanban, Image as ImageIcon, Inbox, LayoutDashboard, LogOut, Menu, Newspaper, Users, X } from "lucide-react";
 import type { Role } from "@/lib/supabase/server";
 import { browserClient } from "@/lib/supabase/client";
 
@@ -19,6 +19,7 @@ const groups: { label?: string; roles: Role[]; items: { href: string; label: str
       { href: "/admin/projects", label: "Projects", icon: FolderKanban },
       { href: "/admin/reports", label: "Reports", icon: FileBarChart },
       { href: "/admin/careers", label: "Careers", icon: Briefcase },
+      { href: "/admin/team", label: "Team", icon: UsersRound },
     ],
   },
   { label: "Media", roles: ["admin", "operations"], items: [{ href: "/admin/media", label: "Media library", icon: ImageIcon }] },
