@@ -7,6 +7,7 @@ import { PAGE_REGISTRY } from "@/lib/page-registry";
 import { FaqEditor } from "@/components/admin/FaqEditor";
 import { defaultFaq } from "@/lib/faqs";
 import { services } from "@/lib/site";
+import { DEFAULT_SERVICE_STATS } from "@/lib/service-stats";
 
 export default async function EditPage({ searchParams }: PageProps<"/admin/pages/edit">) {
   const { db } = await requireStaff(["admin", "operations"]);
@@ -18,6 +19,8 @@ export default async function EditPage({ searchParams }: PageProps<"/admin/pages
   const sec = (row?.sections ?? {}) as Record<string, string>;
   const designedFaq = defaultFaq(path);
   const isService = services.some((x) => `/services/${x.slug}` === path);
+  const raw = (row?.sections ?? {}) as { stats?: { value: string; label: string }[]; stats_hidden?: boolean };
+  const svcStats = raw.stats?.length ? raw.stats : DEFAULT_SERVICE_STATS.stats;
   const iconUrl = sec.icon ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/media/${sec.icon}` : null;
   const savedFaq = ((row?.sections as { faq?: { q: string; a: string }[] } | null)?.faq ?? []) as { q: string; a: string }[];
   const img = sec.hero_image ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/media/${sec.hero_image}` : null;
@@ -77,6 +80,28 @@ export default async function EditPage({ searchParams }: PageProps<"/admin/pages
               {iconUrl && (
                 <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="remove_icon" className="accent-brand-blue" /> Remove this icon and use the default</label>
               )}
+            </div>
+          </Card>
+        )}
+        {isService && (
+          <Card title="Numbers section" className="xl:col-start-1">
+            <div className="flex flex-col gap-4">
+              <p className="text-sm text-muted">The blue band of numbers below the overview on this service page.</p>
+              <label className="flex items-center gap-2 text-sm font-medium">
+                <input type="checkbox" name="stats_hidden" defaultChecked={raw.stats_hidden === true} className="accent-brand-blue" /> Hide this section
+              </label>
+              <Field label="Title"><input name="stats_title" defaultValue={sec.stats_title ?? ""} placeholder={DEFAULT_SERVICE_STATS.title} className={input} /></Field>
+              <Field label="Intro (optional)"><textarea name="stats_intro" rows={2} defaultValue={sec.stats_intro ?? ""} className={input} /></Field>
+              <div className="flex flex-col gap-2">
+                <p className="text-sm font-medium">Numbers</p>
+                <p className="text-xs text-muted">Up to four. Leave a row empty to drop it.</p>
+                {[0, 1, 2, 3].map((i) => (
+                  <div key={i} className="grid grid-cols-[110px_1fr] gap-2">
+                    <input name={`svc_stat_value_${i}`} defaultValue={svcStats[i]?.value ?? ""} placeholder="Number" aria-label={`Number ${i + 1}`} className={input} />
+                    <input name={`svc_stat_label_${i}`} defaultValue={svcStats[i]?.label ?? ""} placeholder="What it counts" aria-label={`Label ${i + 1}`} className={input} />
+                  </div>
+                ))}
+              </div>
             </div>
           </Card>
         )}

@@ -165,6 +165,19 @@ export async function savePage(f: FormData) {
     intro: s(f, "intro"),
     hero_alt: s(f, "cover_alt"),
     hero_image: f.get("remove_image") === "on" ? "" : cover ?? prev.hero_image ?? "",
+    ...(f.has("svc_stat_value_0")
+      ? {
+          stats: [0, 1, 2, 3].map((i) => ({ value: s(f, `svc_stat_value_${i}`), label: s(f, `svc_stat_label_${i}`) })).filter((x) => x.value && x.label),
+          stats_title: s(f, "stats_title"),
+          stats_intro: s(f, "stats_intro"),
+          stats_hidden: f.get("stats_hidden") === "on",
+        }
+      : {
+          stats: (prev as Record<string, unknown>).stats ?? [],
+          stats_title: prev.stats_title ?? "",
+          stats_intro: prev.stats_intro ?? "",
+          stats_hidden: (prev as Record<string, unknown>).stats_hidden ?? false,
+        }),
     icon: f.get("remove_icon") === "on" ? "" : icon ?? (prev as Record<string, string>).icon ?? "",
     faq: f.has("faq_json") ? parseFaq(s(f, "faq_json")) : (prev as Record<string, unknown>).faq ?? [],
   };

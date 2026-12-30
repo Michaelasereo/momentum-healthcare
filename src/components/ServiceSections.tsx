@@ -5,6 +5,7 @@ import { photos } from "@/lib/photos";
 import { ArticleCard } from "./cards";
 import { Button, SectionHeading } from "./ui";
 import { ClosingCTA, FAQ, NumberedCards } from "./sections";
+import { StatsBand } from "./StatsBand";
 
 export function ServiceSections({ c, path }: { c: ServiceContent; path?: string }) {
   return (
@@ -21,6 +22,8 @@ export function ServiceSections({ c, path }: { c: ServiceContent; path?: string 
           </div>
         </section>
       )}
+
+      {path && <StatsBand path={path} />}
 
       <section className="section bg-surface">
         <div className="container-site flex flex-col gap-10">

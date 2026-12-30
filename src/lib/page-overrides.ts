@@ -11,6 +11,11 @@ export type PageOverride = {
   heroImage?: string;
   heroAlt?: string;
   faq?: { q: string; a: string }[];
+  /** Numbers band on service pages. */
+  stats?: { value: string; label: string }[];
+  statsTitle?: string;
+  statsIntro?: string;
+  statsHidden?: boolean;
 };
 
 /** Published edits made under CMS → Pages for a route (hero copy, hero image, SEO). */
@@ -24,6 +29,8 @@ export async function getPageOverride(path: string): Promise<PageOverride> {
   if (!data) return {};
   const s = (data.sections ?? {}) as Record<string, string>;
   const faqRaw = (data.sections as { faq?: unknown } | null)?.faq;
+  const raw = (data.sections ?? {}) as { stats?: unknown; stats_hidden?: unknown };
+  const stats = Array.isArray(raw.stats) ? (raw.stats as { value: string; label: string }[]).filter((x) => x?.value?.trim() && x?.label?.trim()) : [];
   const faq = Array.isArray(faqRaw) ? (faqRaw as { q: string; a: string }[]).filter((x) => x?.q?.trim() && x?.a?.trim()) : [];
   const img = s.hero_image ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/media/${s.hero_image}` : undefined;
   const clean = (v?: string | null) => (v && v.trim() ? v : undefined);
@@ -36,6 +43,10 @@ export async function getPageOverride(path: string): Promise<PageOverride> {
     heroImage: img,
     heroAlt: clean(s.hero_alt),
     faq: faq.length ? faq : undefined,
+    stats: stats.length ? stats : undefined,
+    statsTitle: clean(s.stats_title),
+    statsIntro: clean(s.stats_intro),
+    statsHidden: raw.stats_hidden === true,
   };
 }
 
