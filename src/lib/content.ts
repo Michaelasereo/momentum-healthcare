@@ -63,7 +63,7 @@ export const PLACEHOLDER_POSTS: Post[] = [
   post("what-to-look-for-in-a-dental-emr", "What to look for in a dental EMR", "Products", 5, photos.clinic[3]),
   post("reducing-stock-losses-with-batch-and-expiry-tracking", "Reducing stock losses with batch and expiry tracking", "Products", 4, photos.projects[1]),
   post("five-skills-healthcare-employers-look-for", "Five skills healthcare employers look for", "Academy", 3, photos.services["momentum-academy"]),
-  post("how-healthcare-brands-can-build-trust-online", "How healthcare brands can build trust online", "Consulting", 4, photos.services["health-media-management"]),
+  post("how-healthcare-brands-can-build-trust-online", "How healthcare brands can build trust online", "Consulting", 4, photos.services["health-digital-marketing"]),
   post("fitness-for-work-assessments-explained", "Fitness-for-work assessments explained", "Products", 6, photos.clinic[1]),
   post("tracking-patient-outcomes-in-physiotherapy", "Tracking patient outcomes in physiotherapy", "Products", 4, photos.clinic[2]),
 ];
@@ -143,7 +143,7 @@ const project = (slug: string, service: string, category: string, sector: string
 export const PLACEHOLDER_PROJECTS: Project[] = [
   project("sample-consulting-project", "Healthcare Consulting", "Consulting", "Hospital", "2026", photos.projects[0]),
   project("sample-software-project", "Digital Health Software", "Software", "Clinic", "2025", photos.projects[1]),
-  project("sample-media-project", "Health Media Management", "Media", "Brand", "2025", photos.projects[2]),
+  project("sample-media-project", "Health Digital Marketing", "Media", "Brand", "2025", photos.projects[2]),
   project("sample-academy-project", "Momentum Academy", "Training", "Training", "2025", photos.services["momentum-academy"]),
   project("sample-medical-tourism-project", "Medical Tourism", "Implementation", "Partnership", "2024", photos.services["medical-tourism"]),
   project("sample-research-project", "Research Support", "Consulting", "Public health", "2024", photos.clinic[1]),
@@ -259,7 +259,7 @@ const job = (slug: string, title: string, team: string, location: string, mode: 
 export const PLACEHOLDER_JOBS: Job[] = [
   job("healthcare-consultant", "Healthcare Consultant", "Consulting", "Lagos", "Hybrid", "Full-time"),
   job("frontend-developer", "Frontend Developer", "Digital Health", "Lagos", "Remote", "Full-time"),
-  job("content-and-media-associate", "Content and Media Associate", "Health Media", "Lagos", "On-site", "Full-time"),
+  job("content-and-media-associate", "Content and Media Associate", "Digital Marketing", "Lagos", "On-site", "Full-time"),
   job("academy-programme-coordinator", "Academy Programme Coordinator", "Academy", "Lagos", "Hybrid", "Contract"),
   job("medical-officer", "Medical Officer", "Clinical", "Abuja", "On-site", "Full-time", { momentum: false, employer: "Employer name", closes: "20 Dec 2026", applyUrl: "#" }),
   job("pharmacist", "Pharmacist", "Pharmacy", "Lagos", "On-site", "Full-time", { momentum: false, employer: "Employer name", closes: "05 Jan 2027", applyUrl: "#" }),

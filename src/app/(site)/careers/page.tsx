@@ -12,7 +12,7 @@ import { JobRow } from "./JobRow";
 export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata("/careers", {
   title: "Careers",
-  description: "Open roles at Momentum Healthcare in consulting, digital health, health media and Momentum Academy.",
+  description: "Open roles at Momentum Healthcare in consulting, digital health, health digital marketing and Momentum Academy.",
 });
 }
 
@@ -30,7 +30,7 @@ export default async function CareersPage() {
       <section className="section">
         <div className="container-site">
           <FilterGrid
-            tabs={["All teams", "Consulting", "Digital Health", "Health Media", "Academy"]}
+            tabs={["All teams", "Consulting", "Digital Health", "Digital Marketing", "Academy"]}
             placeholder="Search roles"
             className="flex flex-col gap-4"
             items={jobs.map((j) => ({ key: j.slug, category: j.team, text: `${j.title} ${j.team} ${j.location}`, node: <JobRow job={j} /> }))}
@@ -57,7 +57,7 @@ export default async function CareersPage() {
           </div>
           <div className="rounded-[var(--radius-card)] bg-white p-6 md:p-8">
             <h3 className="mb-6 text-xl font-semibold">Submit your CV</h3>
-            <ApplicationForm areas={["Consulting", "Digital Health", "Health Media", "Momentum Academy", "Medical Tourism", "Other"]} />
+            <ApplicationForm areas={["Consulting", "Digital Health", "Digital Marketing", "Momentum Academy", "Medical Tourism", "Other"]} />
           </div>
         </div>
       </section>

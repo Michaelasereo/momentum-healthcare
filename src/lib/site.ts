@@ -8,7 +8,7 @@ export const site = {
   name: "Momentum Healthcare",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.momentumhealthcare.org",
   description:
-    "Momentum Healthcare is a healthcare services and technology organisation supporting the growth of the healthcare industry through consulting, digital health software, health media, training and medical tourism.",
+    "Momentum Healthcare is a healthcare services and technology organisation supporting the growth of the healthcare industry through consulting, digital health software, health digital marketing, training and medical tourism.",
   email: "hello@momentumhealthcare.org",
   phone: "+234 000 000 0000",
   address: "Lagos, Nigeria",
@@ -23,12 +23,12 @@ export type Service = {
   children?: { slug: string; title: string }[];
 };
 
-// Order agreed with the client: Health Media, Digital Health Software,
+// Order agreed with the client: Health Digital Marketing, Digital Health Software,
 // Consulting, Academy, Medical Tourism.
 export const services: Service[] = [
   {
-    slug: "health-media-management",
-    title: "Health Media Management",
+    slug: "health-digital-marketing",
+    title: "Health Digital Marketing",
     short:
       "We help healthcare brands strengthen their visibility and communicate effectively with their audiences through strategic media management, content and targeted advertising.",
     accent: "blue",

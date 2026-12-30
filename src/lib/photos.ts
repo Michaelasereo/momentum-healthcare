@@ -10,7 +10,7 @@ export const photos = {
   hero: { id: 14558560, alt: "A doctor checks a patient's blood pressure in a clinic in Lagos" },
   about: { id: 30677714, alt: "A healthcare business team in a meeting in a Lagos office" },
   services: {
-    "health-media-management": { id: 40680178, alt: "A filmmaker in Lagos recording content with a professional camera" },
+    "health-digital-marketing": { id: 40680178, alt: "A filmmaker in Lagos recording content with a professional camera" },
     "digital-health-software-development": { id: 30678212, alt: "Two professionals working together on a laptop in a Lagos office" },
     "healthcare-consulting": { id: 30689114, alt: "Consultants collaborating around a laptop in a Lagos office" },
     "momentum-academy": { id: 3869649, alt: "Healthcare professionals in a training session" },

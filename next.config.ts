@@ -13,6 +13,10 @@ const nextConfig: NextConfig = {
       allowedOrigins: ["www.momentumhealthcare.org", "momentumhealthcare.org", "momentum-healthcare.vercel.app"],
     },
   },
+  // Service renamed from "Health Media Management" (Dec 2026); keep old links working.
+  async redirects() {
+    return [{ source: "/services/health-media-management", destination: "/services/health-digital-marketing", permanent: true }];
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

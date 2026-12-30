@@ -16,7 +16,7 @@ export type ServiceContent = {
 };
 
 export const serviceContent: Record<string, ServiceContent> = {
-  "health-media-management": {
+  "health-digital-marketing": {
     overview: {
       eyebrow: "Overview",
       title: "Healthcare communication done right",
@@ -48,7 +48,7 @@ export const serviceContent: Record<string, ServiceContent> = {
       ],
     },
     projectsTitle: "Media work we have delivered",
-    projectsMeta: ["Health Media Management", "Health Media Management", "Health Media Management"],
+    projectsMeta: ["Health Digital Marketing", "Health Digital Marketing", "Health Digital Marketing"],
     statement: { eyebrow: "Our approach", title: "Clear, accurate healthcare communication that builds trust." },
     faq: [
       { q: "Which channels do you manage?", a: "Social media, email, SMS, websites and paid advertising. We recommend the mix that fits your audience and goals." },

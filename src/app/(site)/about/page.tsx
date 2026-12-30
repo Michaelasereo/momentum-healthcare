@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const whatWeDo = [
   { title: "Healthcare Consulting", href: "/services/healthcare-consulting", body: "Consulting and advisory support to improve operations, strengthen strategies, manage workforce and make informed business decisions." },
-  { title: "Health Media Management", href: "/services/health-media-management", body: "Visibility, communication and audience connection through media management, public relations and digital marketing." },
+  { title: "Health Digital Marketing", href: "/services/health-digital-marketing", body: "Visibility, communication and audience connection through media management, public relations and digital marketing." },
   { title: "Medical Tourism", href: "/services/medical-tourism", body: "Connecting patients with healthcare providers beyond their immediate locations and supporting the coordination of their journeys." },
   { title: "Momentum Academy", href: "/services/momentum-academy", body: "Mentorship, training, educational opportunities and career development for healthcare professionals." },
   { title: "Digital Health Software Development", href: "/services/digital-health-software-development", body: "Digital solutions that improve operations, manage information and support technology-driven healthcare." },

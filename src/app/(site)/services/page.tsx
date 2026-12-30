@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const blurbs: Record<string, string> = {
-  "health-media-management": "We help healthcare organisations and brands improve their visibility, communicate their value and connect with their target audiences through strategic media management.",
+  "health-digital-marketing": "We help healthcare organisations and brands improve their visibility, communicate their value and connect with their target audiences through strategic media management.",
   "digital-health-software-development": "We develop digital solutions that help healthcare organisations improve their processes, manage information and embrace technology-driven healthcare delivery.",
   "healthcare-consulting": "We provide professional guidance and support to healthcare organisations, helping them strengthen their operations, make informed decisions and pursue sustainable growth.",
   "momentum-academy": "We support learning, professional development and capacity building within the healthcare industry through training, mentorship and educational opportunities.",
@@ -39,7 +39,7 @@ export default function ServicesPage() {
       <section className="section">
         <div className="container-site grid gap-6 text-base leading-relaxed text-muted md:text-lg lg:grid-cols-2 lg:gap-16">
           <p className="text-xl font-semibold leading-snug text-ink md:text-2xl">
-            From strategic consulting and healthcare media management to medical tourism, professional development and
+            From strategic consulting and healthcare digital marketing to medical tourism, professional development and
             digital health technology, our services address different needs within the healthcare ecosystem.
           </p>
           <p>

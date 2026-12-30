@@ -7,7 +7,7 @@ import { requireStaff } from "@/lib/admin";
 import { blocksToHtml } from "@/lib/rich-text";
 import type { Block } from "@/lib/content";
 
-const categories = ["Consulting", "Digital Health", "Medical Tourism", "Academy", "Products", "Health Media"];
+const categories = ["Consulting", "Digital Health", "Medical Tourism", "Academy", "Products", "Digital Marketing"];
 
 export default async function EditPost({ params, searchParams }: PageProps<"/admin/blog/[id]">) {
   const { db, staff } = await requireStaff(["admin", "operations"]);

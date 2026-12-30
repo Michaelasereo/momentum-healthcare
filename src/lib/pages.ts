@@ -4,10 +4,10 @@
 export type PageCopy = { path: string; title: string; eyebrow?: string; headline: string; intro?: string };
 
 export const servicePages: Record<string, PageCopy> = {
-  "health-media-management": {
-    path: "/services/health-media-management",
-    title: "Health Media Management",
-    eyebrow: "Health Media Management",
+  "health-digital-marketing": {
+    path: "/services/health-digital-marketing",
+    title: "Health Digital Marketing",
+    eyebrow: "Health Digital Marketing",
     headline: "Helping healthcare brands reach more, connect better and grow faster.",
     intro:
       "We help healthcare organisations and brands improve their visibility, communicate their value and connect with their target audiences through strategic media management, content and targeted advertising.",
