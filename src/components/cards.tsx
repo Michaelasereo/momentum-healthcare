@@ -5,16 +5,22 @@ import { ProductLogo } from "./ProductSymbol";
 import { ImagePlaceholder, Photo } from "./ui";
 import type { PhotoRef } from "@/lib/photos";
 
-export function ServiceCard({ service }: { service: Service }) {
+export function ServiceCard({ service, icon }: { service: Service; icon?: string }) {
   const a = accentClasses[service.accent];
   return (
     <Link
       href={`/services/${service.slug}`}
       className="group flex h-full flex-col gap-4 rounded-[var(--radius-card)] border border-line bg-white p-6 transition hover:-translate-y-0.5 hover:border-brand-blue/40 hover:shadow-lg hover:shadow-navy/5 md:p-8"
     >
-      <span className={`grid size-10 place-items-center rounded-[10px] ${a.tint} ${a.text}`}>
-        <Layers className="size-5" aria-hidden />
-      </span>
+      {icon ? (
+        // Icon uploaded in CMS → Pages → (service)
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={icon} alt="" className="size-12 rounded-[10px] object-contain" />
+      ) : (
+        <span className={`grid size-10 place-items-center rounded-[10px] ${a.tint} ${a.text}`}>
+          <Layers className="size-5" aria-hidden />
+        </span>
+      )}
       <h3 className="text-lg font-semibold leading-snug">{service.title}</h3>
       <p className="flex-1 text-sm leading-relaxed text-muted">{service.short}</p>
       <span className="inline-flex items-center gap-2 text-sm font-medium group-hover:text-brand-blue">

@@ -119,7 +119,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
       </section>
 
       <ClientLogos />
-      <FAQ items={c.faq} />
+      <FAQ path={`/products/${product.slug}`} items={c.faq} />
       <ClosingCTA
         title={`See the ${product.title} in action`}
         intro="Book a demo with our team and see how it fits your organisation."

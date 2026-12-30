@@ -6,7 +6,7 @@ import { ArticleCard } from "./cards";
 import { Button, SectionHeading } from "./ui";
 import { ClosingCTA, FAQ, NumberedCards } from "./sections";
 
-export function ServiceSections({ c }: { c: ServiceContent }) {
+export function ServiceSections({ c, path }: { c: ServiceContent; path?: string }) {
   return (
     <>
       {c.overview && (
@@ -73,7 +73,7 @@ export function ServiceSections({ c }: { c: ServiceContent }) {
         </section>
       )}
 
-      <FAQ items={c.faq} />
+      <FAQ path={path} items={c.faq} />
       <ClosingCTA title={c.cta.title} intro={c.cta.intro} primary={{ label: c.cta.label, href: c.cta.href }} />
     </>
   );

@@ -8,8 +8,8 @@ import { cleanArticleHtml } from "@/lib/rich-text";
 const s = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const orNull = (v: string) => (v ? v : null);
 
-async function uploadCover(db: Awaited<ReturnType<typeof requireStaff>>["db"], f: FormData, folder: string) {
-  const file = f.get("cover_file");
+async function uploadCover(db: Awaited<ReturnType<typeof requireStaff>>["db"], f: FormData, folder: string, field = "cover_file") {
+  const file = f.get(field);
   if (!(file instanceof File) || file.size === 0) return null;
   const path = `${folder}/${crypto.randomUUID()}-${file.name.replace(/[^\w.-]/g, "_")}`;
   const { error } = await db.storage.from("media").upload(path, file, { contentType: file.type });
@@ -143,11 +143,20 @@ export async function deleteItem(f: FormData) {
   redirect(`/admin/${type}`);
 }
 
-/* ── Pages (hero copy, hero image and SEO per route) ── */
+/* ── Pages (hero copy, hero image, FAQ and SEO per route) ── */
+function parseFaq(json: string) {
+  try {
+    const v = JSON.parse(json || "[]");
+    return Array.isArray(v) ? v.filter((x) => x && typeof x.q === "string" && typeof x.a === "string" && x.q.trim() && x.a.trim()).slice(0, 30) : [];
+  } catch {
+    return [];
+  }
+}
 export async function savePage(f: FormData) {
   const { db, staff } = await requireStaff(["admin", "operations"]);
   const path = s(f, "path");
   const cover = await uploadCover(db, f, "pages");
+  const icon = await uploadCover(db, f, "icons", "icon_file");
   const { data: existing } = await db.from("pages").select("sections").eq("path", path).maybeSingle();
   const prev = (existing?.sections ?? {}) as Record<string, string>;
   const sections = {
@@ -156,6 +165,8 @@ export async function savePage(f: FormData) {
     intro: s(f, "intro"),
     hero_alt: s(f, "cover_alt"),
     hero_image: f.get("remove_image") === "on" ? "" : cover ?? prev.hero_image ?? "",
+    icon: f.get("remove_icon") === "on" ? "" : icon ?? (prev as Record<string, string>).icon ?? "",
+    faq: f.has("faq_json") ? parseFaq(s(f, "faq_json")) : (prev as Record<string, unknown>).faq ?? [],
   };
   const { error } = await db.from("pages").upsert(
     {

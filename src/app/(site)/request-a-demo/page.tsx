@@ -1,3 +1,4 @@
+import { DEMO_FAQ } from "@/lib/faqs";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/page-overrides";
 import { Suspense } from "react";
@@ -61,14 +62,7 @@ export default function DemoPage() {
         </div>
       </section>
 
-      <FAQ
-        items={[
-          { q: "How long is a demo?", a: "Most demos take 30 to 45 minutes, including time for your questions." },
-          { q: "Can my whole team join?", a: "Yes. Add your colleagues to the calendar invite so everyone who will use the product can see it." },
-          { q: "Is the demo free?", a: "Yes. Demos are free and there is no obligation to buy." },
-          { q: "What happens after the demo?", a: "We send a summary and a proposal based on your organisation's needs, and answer any follow-up questions." },
-        ]}
-      />
+      <FAQ path="/request-a-demo" items={DEMO_FAQ} />
     </>
   );
 }

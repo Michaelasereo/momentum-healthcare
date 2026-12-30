@@ -6,6 +6,7 @@ import { photos } from "@/lib/photos";
 import type { Metadata } from "next";
 import { getPageOverride, pageMetadata } from "@/lib/page-overrides";
 import { getSettings, type HomeSectionKey } from "@/lib/settings";
+import { getServiceIcons } from "@/lib/service-icons";
 import { Fragment } from "react";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -15,7 +16,7 @@ import { getFeaturedProjects, getLatestPosts } from "@/lib/content";
 import { products, services } from "@/lib/site";
 
 export default async function HomePage() {
-  const [projects, posts, o, settings] = await Promise.all([getFeaturedProjects(), getLatestPosts(), getPageOverride("/"), getSettings()]);
+  const [projects, posts, o, settings, serviceIcons] = await Promise.all([getFeaturedProjects(), getLatestPosts(), getPageOverride("/"), getSettings(), getServiceIcons()]);
   const stats = settings.stats;
 
   const sections: Record<HomeSectionKey, React.ReactNode> = {
@@ -31,7 +32,7 @@ export default async function HomePage() {
           />
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
             {services.map((s) => (
-              <ServiceCard key={s.slug} service={s} />
+              <ServiceCard key={s.slug} service={s} icon={serviceIcons[s.slug]} />
             ))}
             <div className="flex flex-col justify-center gap-4 rounded-[var(--radius-card)] bg-brand-blue p-6 text-white md:p-8">
               <h3 className="text-lg font-semibold">Not sure where to start?</h3>

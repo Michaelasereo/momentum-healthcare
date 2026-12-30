@@ -1,3 +1,4 @@
+import { getPageOverride } from "@/lib/page-overrides";
 import { getMediaFolder } from "@/lib/content";
 import { getSettings } from "@/lib/settings";
 import { Button, SectionHeading } from "./ui";
@@ -81,7 +82,9 @@ export function ClosingCTA({
 
 export type QA = { q: string; a: string };
 
-export function FAQ({ items, title = "Frequently asked questions" }: { items: QA[]; title?: string }) {
+export async function FAQ({ items: designed, title = "Frequently asked questions", path }: { items: QA[]; title?: string; path?: string }) {
+  // FAQs edited in CMS → Pages replace the designed ones for that page.
+  const items = (path && (await getPageOverride(path)).faq) || designed;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",

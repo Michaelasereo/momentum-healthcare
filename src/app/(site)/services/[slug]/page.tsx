@@ -37,7 +37,7 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
           <Photo photo={photos.services[slug]} priority className="aspect-[4/3] w-full md:aspect-[1200/480]" />
         )}
       </PageIntro>
-      {serviceContent[slug] && <ServiceSections c={serviceContent[slug]} />}
+      {serviceContent[slug] && <ServiceSections c={serviceContent[slug]} path={`/services/${slug}`} />}
     </>
   );
 }

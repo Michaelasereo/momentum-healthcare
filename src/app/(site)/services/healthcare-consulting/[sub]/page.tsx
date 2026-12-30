@@ -93,7 +93,7 @@ export default async function ConsultingSubPage({ params }: PageProps<"/services
         </div>
       </section>
 
-      <FAQ items={consultingFaq(page.title)} />
+      <FAQ path={page.path} items={consultingFaq(page.title)} />
       <ClosingCTA
         title="Need expert support for your healthcare organisation?"
         intro="Let's discuss your challenges and explore how our consulting services can help."

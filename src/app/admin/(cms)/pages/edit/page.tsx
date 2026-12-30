@@ -4,6 +4,9 @@ import { savePage } from "@/app/admin/content-actions";
 import { Card, Field, PageHeader, input } from "@/components/admin/ui";
 import { requireStaff } from "@/lib/admin";
 import { PAGE_REGISTRY } from "@/lib/page-registry";
+import { FaqEditor } from "@/components/admin/FaqEditor";
+import { defaultFaq } from "@/lib/faqs";
+import { services } from "@/lib/site";
 
 export default async function EditPage({ searchParams }: PageProps<"/admin/pages/edit">) {
   const { db } = await requireStaff(["admin", "operations"]);
@@ -13,6 +16,10 @@ export default async function EditPage({ searchParams }: PageProps<"/admin/pages
   if (!entry) notFound();
   const { data: row } = await db.from("pages").select("*").eq("path", path).maybeSingle();
   const sec = (row?.sections ?? {}) as Record<string, string>;
+  const designedFaq = defaultFaq(path);
+  const isService = services.some((x) => `/services/${x.slug}` === path);
+  const iconUrl = sec.icon ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/media/${sec.icon}` : null;
+  const savedFaq = ((row?.sections as { faq?: { q: string; a: string }[] } | null)?.faq ?? []) as { q: string; a: string }[];
   const img = sec.hero_image ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/media/${sec.hero_image}` : null;
 
   return (
@@ -52,7 +59,36 @@ export default async function EditPage({ searchParams }: PageProps<"/admin/pages
             <Field label="Image description (alt text)"><input name="cover_alt" defaultValue={sec.hero_alt ?? ""} className={input} /></Field>
           </div>
         </Card>
-        <div className="flex flex-col gap-6">
+        {isService && (
+          <Card title="Service icon" className="xl:col-start-1">
+            <div className="flex flex-col gap-4">
+              <p className="text-sm text-muted">Shown on this service&apos;s card in the &ldquo;What We Have to Offer&rdquo; section of the home page.</p>
+              <div className="flex items-center gap-4">
+                {iconUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={iconUrl} alt="" className="size-14 rounded-xl border border-line object-contain" />
+                ) : (
+                  <span className="grid size-14 place-items-center rounded-xl bg-surface text-xs text-muted">Default</span>
+                )}
+                <Field label="Upload icon" hint="Square SVG or PNG with a transparent background, at least 192 × 192 px. Shown at 48 × 48 px.">
+                  <input name="icon_file" type="file" accept="image/svg+xml,image/png,image/webp" className={input} />
+                </Field>
+              </div>
+              {iconUrl && (
+                <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="remove_icon" className="accent-brand-blue" /> Remove this icon and use the default</label>
+              )}
+            </div>
+          </Card>
+        )}
+        {designedFaq && (
+          <Card title="Frequently asked questions" className="xl:col-start-1">
+            <div className="flex flex-col gap-3">
+              <p className="text-sm text-muted">Edit, add, delete or reorder the questions shown at the bottom of this page. Save to update the page.</p>
+              <FaqEditor initial={savedFaq} defaults={designedFaq} />
+            </div>
+          </Card>
+        )}
+        <div className="flex flex-col gap-6 xl:col-start-2 xl:row-span-2 xl:row-start-1">
           <Card title="Publishing">
             <div className="flex flex-col gap-4">
               <Field label="Status">

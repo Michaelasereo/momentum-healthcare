@@ -1,3 +1,4 @@
+import { CONTACT_FAQ } from "@/lib/faqs";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/page-overrides";
 import { Suspense } from "react";
@@ -83,14 +84,7 @@ export default async function ContactPage() {
         </div>
       </section>
 
-      <FAQ
-        items={[
-          { q: "How quickly will you reply?", a: "We reply to every enquiry within one working day." },
-          { q: "Who should I contact about a partnership?", a: "Choose “Business and partnerships” in the form above and our business development team will get back to you." },
-          { q: "How do I get pricing for a product?", a: "Request a demo or choose “EMR and ERP products” in the form. Pricing depends on your organisation's size and needs." },
-          { q: "Can I visit your office?", a: "Yes, by appointment. Book a time above and we will share directions." },
-        ]}
-      />
+      <FAQ path="/contact" items={CONTACT_FAQ} />
     </>
   );
 }

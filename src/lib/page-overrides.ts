@@ -10,6 +10,7 @@ export type PageOverride = {
   intro?: string;
   heroImage?: string;
   heroAlt?: string;
+  faq?: { q: string; a: string }[];
 };
 
 /** Published edits made under CMS → Pages for a route (hero copy, hero image, SEO). */
@@ -22,6 +23,8 @@ export async function getPageOverride(path: string): Promise<PageOverride> {
   const { data } = await db.from("pages").select("seo_title,seo_description,sections").eq("path", path).eq("status", "published").maybeSingle();
   if (!data) return {};
   const s = (data.sections ?? {}) as Record<string, string>;
+  const faqRaw = (data.sections as { faq?: unknown } | null)?.faq;
+  const faq = Array.isArray(faqRaw) ? (faqRaw as { q: string; a: string }[]).filter((x) => x?.q?.trim() && x?.a?.trim()) : [];
   const img = s.hero_image ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/media/${s.hero_image}` : undefined;
   const clean = (v?: string | null) => (v && v.trim() ? v : undefined);
   return {
@@ -32,6 +35,7 @@ export async function getPageOverride(path: string): Promise<PageOverride> {
     intro: clean(s.intro),
     heroImage: img,
     heroAlt: clean(s.hero_alt),
+    faq: faq.length ? faq : undefined,
   };
 }
 
