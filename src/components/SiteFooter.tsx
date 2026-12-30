@@ -34,10 +34,17 @@ export async function SiteFooter() {
             </div>
             {/* NDPR audit badge, uploaded to the "Badges" folder of the CMS media library */}
             {badge && (
-              <div className="w-fit overflow-hidden rounded-[10px] bg-white p-1">
+              <a
+                href={badge.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="View the NDPR audit certificate badge full size"
+                className="w-fit overflow-hidden rounded-xl bg-white p-2 transition hover:ring-2 hover:ring-white/40"
+              >
+                {/* Large enough to read and to scan its QR code. */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={badge.url} alt={badge.alt || "NDPR Audit Compliant 2025"} width={104} height={104} loading="lazy" />
-              </div>
+                <img src={badge.url} alt={badge.alt || "NDPR Audit Compliant 2025"} width={200} height={200} loading="lazy" className="block h-auto w-[180px] md:w-[200px]" />
+              </a>
             )}
           </div>
 
