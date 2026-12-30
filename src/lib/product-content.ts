@@ -19,6 +19,21 @@ export const productContent: Record<string, ProductContent> = {
       { title: "Clinical teams", body: "Clinical records, plus laboratory and radiology workflows." },
       { title: "Hospital management", body: "Reporting, pharmacy and inventory, and user and department management." },
     ],
+    // From emr.momentumhealthcare.org/solution (Dec 2026).
+    features: [
+      "Patient registration and records",
+      "Appointments and queue management",
+      "Admissions, wards and beds",
+      "Clinical notes and ICD-10 coding",
+      "Laboratory and radiology orders and results",
+      "Pharmacy, e-prescribing and inventory",
+      "Billing and revenue cycle",
+      "NHIS, HMO and corporate claims",
+      "Patient portal and messaging",
+      "Reports and analytics",
+      "Multi-branch support",
+      "Offline mode with automatic sync",
+    ],
     workflowTitle: "One connected journey across the hospital",
     workflow: ["Register the patient", "Book the appointment", "Record the consultation", "Order lab and radiology tests", "Bill and report"],
     faq: [
