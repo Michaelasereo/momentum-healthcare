@@ -38,7 +38,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
       />
       {/* Cookie banner; the Zoho SalesIQ chat (if NEXT_PUBLIC_ZOHO_SALESIQ_WIDGET_CODE is set) loads only after consent. */}
-      <CookieConsent salesIq={salesIq} />
+      <CookieConsent salesIq={salesIq} trackingSrc={process.env.NEXT_PUBLIC_ZOHO_MA_TRACKING_SRC} />
     </>
   );
 }

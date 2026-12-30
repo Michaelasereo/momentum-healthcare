@@ -28,17 +28,32 @@ function loadSalesIq(code: string) {
 }
 
 /** Cookie banner. Optional cookies (the Zoho chat widget) load only after "Accept all". */
-export function CookieConsent({ salesIq }: { salesIq?: string }) {
+function loadScript(id: string, src: string) {
+  if (document.getElementById(id)) return;
+  const s = document.createElement("script");
+  s.id = id;
+  s.defer = true;
+  s.src = src;
+  document.body.appendChild(s);
+}
+
+export function CookieConsent({ salesIq, trackingSrc }: { salesIq?: string; trackingSrc?: string }) {
+  const loadOptional = () => {
+    if (salesIq) loadSalesIq(salesIq);
+    // Zoho Marketing Plus web tracking (NEXT_PUBLIC_ZOHO_MA_TRACKING_SRC)
+    if (trackingSrc) loadScript("zoho-ma-tracking", trackingSrc);
+  };
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
     const c = read();
     if (!c) setOpen(true);
-    else if (c === "all" && salesIq) loadSalesIq(salesIq);
+    else if (c === "all") loadOptional();
     const reopen = () => setOpen(true);
     window.addEventListener("open-cookie-settings", reopen);
     return () => window.removeEventListener("open-cookie-settings", reopen);
-  }, [salesIq]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [salesIq, trackingSrc]);
 
   const choose = (c: Choice) => {
     try {
@@ -47,8 +62,8 @@ export function CookieConsent({ salesIq }: { salesIq?: string }) {
       /* storage unavailable: still close for this visit */
     }
     setOpen(false);
-    if (c === "all" && salesIq) loadSalesIq(salesIq);
-    if (c === "essential" && document.getElementById("zsiqscript")) window.location.reload();
+    if (c === "all") loadOptional();
+    if (c === "essential" && (document.getElementById("zsiqscript") || document.getElementById("zoho-ma-tracking"))) window.location.reload();
   };
 
   if (!open) return null;
@@ -58,7 +73,7 @@ export function CookieConsent({ salesIq }: { salesIq?: string }) {
         <div className="flex flex-col gap-1.5">
           <p className="font-semibold">We use cookies</p>
           <p className="text-sm leading-relaxed text-muted">
-            Essential cookies keep this site working. With your permission we also use cookies for our live chat. Read our{" "}
+            Essential cookies keep this site working. With your permission we also use cookies for live chat and to understand how the site is used. Read our{" "}
             <Link href="/cookie-policy" className="text-brand-blue underline underline-offset-2">Cookie Policy</Link>.
           </p>
         </div>

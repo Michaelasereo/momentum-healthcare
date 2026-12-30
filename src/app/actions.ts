@@ -3,6 +3,7 @@
 import { getReport } from "@/lib/content";
 import { sendApplicationConfirmation, sendLeadConfirmation, sendReportEmail } from "@/lib/email";
 import { publicClient } from "@/lib/supabase/public";
+import { subscribeToZohoMarketing, zohoMarketingConfigured } from "@/lib/zoho-marketing";
 
 export type FormState = { ok?: boolean; error?: string } | null;
 
@@ -10,10 +11,30 @@ const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 
 export type ZohoStatus = "synced" | "failed" | "not_configured";
 
-/** Optional hand-off to Zoho (set ZOHO_WEBHOOK_URL to enable). Never blocks the visitor. */
+/**
+ * Hand-off to Zoho. Uses Zoho Marketing Plus (lib/zoho-marketing.ts) when configured,
+ * and/or a webhook (ZOHO_WEBHOOK_URL, e.g. a Zoho Flow or CRM webform). Never blocks the visitor.
+ */
 async function forwardToZoho(payload: Record<string, unknown>): Promise<ZohoStatus> {
   const url = process.env.ZOHO_WEBHOOK_URL;
-  if (!url) return "not_configured";
+  let marketing: ZohoStatus = "not_configured";
+  if (zohoMarketingConfigured() && typeof payload.email === "string") {
+    try {
+      const ok = await subscribeToZohoMarketing({
+        email: payload.email,
+        name: (payload.full_name ?? payload.name) as string | undefined,
+        phone: payload.phone as string | undefined,
+        company: (payload.organisation as string | undefined) || undefined,
+        source: String(payload.type ?? "form"),
+        list: payload.type === "newsletter" ? "newsletter" : "leads",
+      });
+      marketing = ok ? "synced" : "failed";
+    } catch (e) {
+      console.error(e);
+      marketing = "failed";
+    }
+  }
+  if (!url) return marketing;
   try {
     const res = await fetch(url, {
       method: "POST",
@@ -21,7 +42,7 @@ async function forwardToZoho(payload: Record<string, unknown>): Promise<ZohoStat
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(5000),
     });
-    return res.ok ? "synced" : "failed";
+    return res.ok && marketing !== "failed" ? "synced" : "failed";
   } catch {
     return "failed";
   }
