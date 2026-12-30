@@ -175,21 +175,50 @@ export async function savePage(f: FormData) {
 }
 
 /* ── Settings ── */
+async function readSettings(db: Awaited<ReturnType<typeof requireStaff>>["db"]) {
+  const { data } = await db.from("site_settings").select("data").eq("id", 1).maybeSingle();
+  return (data?.data ?? {}) as Record<string, unknown>;
+}
+
 export async function saveSettings(f: FormData) {
   const { db } = await requireStaff(["admin"]);
   const data = {
+    ...(await readSettings(db)),
     email: s(f, "email"),
     phone: s(f, "phone"),
     address: s(f, "address"),
     hours: s(f, "hours"),
     calendlyUrl: s(f, "calendlyUrl"),
     socials: { facebook: s(f, "facebook"), x: s(f, "x"), linkedin: s(f, "linkedin"), tiktok: s(f, "tiktok"), instagram: s(f, "instagram") },
-    stats: [0, 1, 2, 3].map((i) => ({ value: s(f, `stat_value_${i}`), label: s(f, `stat_label_${i}`) })).filter((x) => x.value && x.label),
   };
   const { error } = await db.from("site_settings").update({ data }).eq("id", 1);
   if (error) throw new Error(error.message);
   updateTag("settings");
   redirect("/admin/settings?saved=1");
+}
+
+/* ── Home page layout and the About + numbers section ── */
+export async function saveHome(f: FormData) {
+  const { db } = await requireStaff(["admin", "operations"]);
+  let order: string[] = [];
+  let hidden: string[] = [];
+  try {
+    order = JSON.parse(s(f, "home_order") || "[]");
+    hidden = JSON.parse(s(f, "home_hidden") || "[]");
+  } catch {
+    /* keep defaults */
+  }
+  const data = {
+    ...(await readSettings(db)),
+    homeOrder: order,
+    homeHidden: hidden,
+    homeAbout: { eyebrow: s(f, "about_eyebrow"), title: s(f, "about_title"), intro: s(f, "about_intro"), buttonLabel: s(f, "about_button") },
+    stats: [0, 1, 2, 3].map((i) => ({ value: s(f, `stat_value_${i}`), label: s(f, `stat_label_${i}`) })).filter((x) => x.value && x.label),
+  };
+  const { error } = await db.from("site_settings").update({ data }).eq("id", 1);
+  if (error) throw new Error(error.message);
+  updateTag("settings");
+  redirect("/admin/home?saved=1");
 }
 
 /* ── Team ── */

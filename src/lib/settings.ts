@@ -10,7 +10,23 @@ export type Settings = {
   calendlyUrl: string;
   socials: { facebook: string; x: string; linkedin: string; tiktok: string; instagram: string };
   stats: { value: string; label: string }[];
+  /** Home page: order of the movable sections, and which are hidden. */
+  homeOrder: HomeSectionKey[];
+  homeHidden: HomeSectionKey[];
+  /** Home page "About + numbers" section copy. */
+  homeAbout: { eyebrow: string; title: string; intro: string; buttonLabel: string };
 };
+
+export const HOME_SECTIONS = {
+  services: "Our services",
+  clients: "Client logos",
+  about: "About Momentum and numbers",
+  projects: "Featured projects",
+  products: "Our products",
+  insights: "Latest insights",
+} as const;
+export type HomeSectionKey = keyof typeof HOME_SECTIONS;
+const HOME_KEYS = Object.keys(HOME_SECTIONS) as HomeSectionKey[];
 
 export const DEFAULT_SETTINGS: Settings = {
   email: site.email,
@@ -31,9 +47,39 @@ export const DEFAULT_SETTINGS: Settings = {
     { value: "00+", label: "Clients served" },
     { value: "00+", label: "Projects completed" },
   ],
+  homeOrder: HOME_KEYS,
+  homeHidden: [],
+  homeAbout: {
+    eyebrow: "About Momentum",
+    title: "Driving Progress Across the Healthcare Industry",
+    intro:
+      "We work with hospitals, clinics, healthcare professionals, pharmaceutical companies, health organisations and other stakeholders to address operational challenges, strengthen healthcare delivery and unlock new opportunities for growth.",
+    buttonLabel: "Learn More About Us",
+  },
 };
 
-/** Site-wide settings edited under CMS → Settings, merged over the defaults above. */
+/** Keeps a saved order valid: known keys only, and any new section appended at the end. */
+function cleanOrder(order?: string[]): HomeSectionKey[] {
+  const known = (order ?? []).filter((k): k is HomeSectionKey => HOME_KEYS.includes(k as HomeSectionKey));
+  return [...new Set([...known, ...HOME_KEYS])];
+}
+
+function merge(d: Partial<Settings>): Settings {
+  return {
+    ...DEFAULT_SETTINGS,
+    ...Object.fromEntries(Object.entries(d).filter(([, v]) => v !== "" && v != null)),
+    socials: { ...DEFAULT_SETTINGS.socials, ...(d.socials ?? {}) },
+    stats: d.stats?.length ? d.stats : DEFAULT_SETTINGS.stats,
+    homeOrder: cleanOrder(d.homeOrder),
+    homeHidden: (d.homeHidden ?? []).filter((k) => HOME_KEYS.includes(k)),
+    homeAbout: {
+      ...DEFAULT_SETTINGS.homeAbout,
+      ...Object.fromEntries(Object.entries(d.homeAbout ?? {}).filter(([, v]) => v)),
+    },
+  } as Settings;
+}
+
+/** Site-wide settings edited in the CMS, merged over the defaults above. */
 export async function getSettings(): Promise<Settings> {
   "use cache";
   cacheLife("hours");
@@ -41,11 +87,12 @@ export async function getSettings(): Promise<Settings> {
   const db = publicClient();
   if (!db) return DEFAULT_SETTINGS;
   const { data } = await db.from("site_settings").select("data").eq("id", 1).maybeSingle();
-  const d = (data?.data ?? {}) as Partial<Settings>;
-  return {
-    ...DEFAULT_SETTINGS,
-    ...Object.fromEntries(Object.entries(d).filter(([, v]) => v !== "" && v != null)),
-    socials: { ...DEFAULT_SETTINGS.socials, ...(d.socials ?? {}) },
-    stats: d.stats?.length ? d.stats : DEFAULT_SETTINGS.stats,
-  } as Settings;
+  return merge((data?.data ?? {}) as Partial<Settings>);
+}
+
+/** Uncached read for the CMS, using the signed-in client. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function getSettingsFresh(db: { from: (t: string) => any }): Promise<Settings> {
+  const { data } = await db.from("site_settings").select("data").eq("id", 1).maybeSingle();
+  return merge((data?.data ?? {}) as Partial<Settings>);
 }

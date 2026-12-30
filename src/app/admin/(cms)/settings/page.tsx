@@ -10,10 +10,9 @@ export default async function SettingsPage({ searchParams }: PageProps<"/admin/s
   const { data } = await db.from("site_settings").select("data").eq("id", 1).maybeSingle();
   const d = { ...DEFAULT_SETTINGS, ...((data?.data ?? {}) as Partial<Settings>) };
   const socials = { ...DEFAULT_SETTINGS.socials, ...d.socials };
-  const stats = d.stats?.length ? d.stats : DEFAULT_SETTINGS.stats;
   return (
     <>
-      <PageHeader title="Settings" intro="Contact details, booking, social links and the numbers on the home page." />
+      <PageHeader title="Settings" intro="Contact details, booking and social links. The home page numbers and section order are under Content → Home page." />
       {saved && <p className="flex items-center gap-2 rounded-xl bg-tint-green px-4 py-3 text-sm font-medium text-[#047a3c]"><CheckCircle2 className="size-4" /> Settings saved. The website is updated.</p>}
       <form action={saveSettings} className="grid gap-6 xl:grid-cols-2">
         <Card title="Contact details">
@@ -33,16 +32,6 @@ export default async function SettingsPage({ searchParams }: PageProps<"/admin/s
           <div className="flex flex-col gap-4">
             {(["facebook", "x", "linkedin", "tiktok", "instagram"] as const).map((k) => (
               <Field key={k} label={k === "x" ? "X" : k[0].toUpperCase() + k.slice(1)}><input name={k} type="url" defaultValue={socials[k]} className={input} /></Field>
-            ))}
-          </div>
-        </Card>
-        <Card title="Home page numbers">
-          <div className="flex flex-col gap-3">
-            {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="grid grid-cols-[110px_1fr] gap-2">
-                <input name={`stat_value_${i}`} defaultValue={stats[i]?.value ?? ""} placeholder="e.g. 120+" className={input} />
-                <input name={`stat_label_${i}`} defaultValue={stats[i]?.label ?? ""} placeholder="What it counts" className={input} />
-              </div>
             ))}
           </div>
         </Card>
