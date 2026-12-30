@@ -7,6 +7,7 @@ import { PAGE_REGISTRY } from "@/lib/page-registry";
 import { FaqEditor } from "@/components/admin/FaqEditor";
 import { ListEditor } from "@/components/admin/ListEditor";
 import { productContent } from "@/lib/product-content";
+import { products } from "@/lib/site";
 import { defaultFaq } from "@/lib/faqs";
 import { services } from "@/lib/site";
 import { DEFAULT_SERVICE_STATS } from "@/lib/service-stats";
@@ -22,6 +23,9 @@ export default async function EditPage({ searchParams }: PageProps<"/admin/pages
   const designedFaq = defaultFaq(path);
   const productSlug = path.match(/^\/products\/([\w-]+)$/)?.[1];
   const designedFeatures = productSlug ? productContent[productSlug]?.features ?? [] : null;
+  const productDef = productSlug ? products.find((x) => x.slug === productSlug) : undefined;
+  const savedScreens = (row?.sections as { screens?: { src: string; caption: string }[] } | null)?.screens;
+  const screensNow = productDef ? (Array.isArray(savedScreens) ? savedScreens : productDef.screens) : [];
   const savedFeatures = ((row?.sections as { features?: string[] } | null)?.features ?? []) as string[];
   const isService = services.some((x) => `/services/${x.slug}` === path);
   const raw = (row?.sections ?? {}) as { stats?: { value: string; label: string }[]; stats_hidden?: boolean };
@@ -104,6 +108,42 @@ export default async function EditPage({ searchParams }: PageProps<"/admin/pages
                   <div key={i} className="grid grid-cols-[110px_1fr] gap-2">
                     <input name={`svc_stat_value_${i}`} defaultValue={svcStats[i]?.value ?? ""} placeholder="Number" aria-label={`Number ${i + 1}`} className={input} />
                     <input name={`svc_stat_label_${i}`} defaultValue={svcStats[i]?.label ?? ""} placeholder="What it counts" aria-label={`Label ${i + 1}`} className={input} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </Card>
+        )}
+        {productDef && (
+          <Card title="Product screens" className="xl:col-start-1">
+            <div className="flex flex-col gap-4">
+              <input type="hidden" name="screens_form" value="1" />
+              <input type="hidden" name="screen_count" value={screensNow.length} />
+              <p className="text-sm text-muted">
+                The &ldquo;See the product&rdquo; screenshots. Upload 2400 × 1500 px (16:10) PNG or JPG, max 4 MB. The top of the image is kept if it has to be cropped. Upload one or two images per save (4 MB in total).
+              </p>
+              {screensNow.length === 0 && <p className="text-sm text-muted">No screens. The section is hidden until you add one.</p>}
+              {screensNow.map((sc, i) => (
+                <div key={sc.src + i} className="grid gap-3 rounded-xl border border-line p-3 sm:grid-cols-[160px_1fr]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={sc.src} alt="" className="aspect-[1.6] w-full rounded-lg border border-line object-cover object-top" />
+                  <div className="flex flex-col gap-2">
+                    <input type="hidden" name={`screen_src_${i}`} value={sc.src} />
+                    <Field label="Caption"><input name={`screen_caption_${i}`} defaultValue={sc.caption} className={input} /></Field>
+                    <div className="flex flex-wrap items-end gap-4">
+                      <Field label="Order"><input name={`screen_order_${i}`} type="number" defaultValue={i + 1} className={`${input} w-24`} /></Field>
+                      <Field label="Replace image"><input name={`screen_file_${i}`} type="file" accept="image/*" className={input} /></Field>
+                    </div>
+                    <label className="flex items-center gap-2 text-sm text-[#b42318]"><input type="checkbox" name={`screen_remove_${i}`} className="accent-[#b42318]" /> Remove this screen</label>
+                  </div>
+                </div>
+              ))}
+              <div className="flex flex-col gap-3 rounded-xl border border-dashed border-line p-3">
+                <p className="text-sm font-medium">Add screens</p>
+                {[0, 1].map((k) => (
+                  <div key={k} className="grid gap-2 sm:grid-cols-2">
+                    <input name={`screen_new_file_${k}`} type="file" accept="image/*" aria-label={`New screen ${k + 1}`} className={input} />
+                    <input name={`screen_new_caption_${k}`} placeholder="Caption, e.g. Patient queue" aria-label={`New screen ${k + 1} caption`} className={input} />
                   </div>
                 ))}
               </div>

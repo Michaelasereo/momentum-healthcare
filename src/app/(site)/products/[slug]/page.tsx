@@ -27,7 +27,9 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
   const product = products.find((p) => p.slug === slug);
   if (!product) notFound();
   const c = productContent[slug];
-  const features = (await getPageOverride(`/products/${slug}`)).features ?? c?.features;
+  const override = await getPageOverride(`/products/${slug}`);
+  const features = override.features ?? c?.features;
+  const screens = override.screens ?? product.screens;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -81,11 +83,12 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
         </div>
       </section>
 
+      {screens.length > 0 && (
       <section className="section" aria-labelledby="screens-heading">
         <div className="container-site flex flex-col gap-10">
           <SectionHeading eyebrow="Inside the product" title="See the product" />
           <div className="grid gap-6 md:grid-cols-2">
-            {product.screens.map((s) => (
+            {screens.map((s) => (
               <figure
                 key={s.src}
                 className="overflow-hidden rounded-[var(--radius-card)] border border-placeholder bg-white shadow-[0_12px_32px_rgba(10,34,70,0.10)]"
@@ -97,17 +100,18 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
                 </div>
                 <Image
                   src={s.src}
-                  alt={`${product.title}: ${s.caption}`}
+                  alt={s.caption ? `${product.title}: ${s.caption}` : `${product.title} screen`}
                   width={1200}
                   height={750}
                   className="aspect-[1.6] w-full object-cover object-top"
                 />
-                <figcaption className="px-5 pb-4 pt-3.5 text-[15px] font-medium">{s.caption}</figcaption>
+                {s.caption && <figcaption className="px-5 pb-4 pt-3.5 text-[15px] font-medium">{s.caption}</figcaption>}
               </figure>
             ))}
           </div>
         </div>
       </section>
+      )}
       <DocsResources />
 
       <section className="section">

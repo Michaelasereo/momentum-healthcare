@@ -144,6 +144,25 @@ export async function deleteItem(f: FormData) {
 }
 
 /* ── Pages (hero copy, hero image, FAQ and SEO per route) ── */
+const publicMedia = (path: string) => `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/media/${path}`;
+
+/** Product screenshots from the Pages editor: keep, caption, reorder, replace, remove, add. */
+async function collectScreens(db: Awaited<ReturnType<typeof requireStaff>>["db"], f: FormData) {
+  const out: { src: string; caption: string; order: number }[] = [];
+  const n = Number(s(f, "screen_count")) || 0;
+  for (let i = 0; i < n; i++) {
+    if (f.get(`screen_remove_${i}`) === "on") continue;
+    const replaced = await uploadCover(db, f, "screens", `screen_file_${i}`);
+    const src = replaced ? publicMedia(replaced) : s(f, `screen_src_${i}`);
+    if (src) out.push({ src, caption: s(f, `screen_caption_${i}`), order: Number(s(f, `screen_order_${i}`)) || i + 1 });
+  }
+  for (let k = 0; k < 2; k++) {
+    const added = await uploadCover(db, f, "screens", `screen_new_file_${k}`);
+    if (added) out.push({ src: publicMedia(added), caption: s(f, `screen_new_caption_${k}`), order: 1000 + k });
+  }
+  return out.sort((a, b) => a.order - b.order).map(({ src, caption }) => ({ src, caption }));
+}
+
 function parseList(json: string) {
   try {
     const v = JSON.parse(json || "[]");
@@ -166,6 +185,7 @@ export async function savePage(f: FormData) {
   const path = s(f, "path");
   const cover = await uploadCover(db, f, "pages");
   const icon = await uploadCover(db, f, "icons", "icon_file");
+  const screens = f.has("screens_form") ? await collectScreens(db, f) : null;
   const { data: existing } = await db.from("pages").select("sections").eq("path", path).maybeSingle();
   const prev = (existing?.sections ?? {}) as Record<string, string>;
   const sections = {
@@ -187,6 +207,7 @@ export async function savePage(f: FormData) {
           stats_intro: prev.stats_intro ?? "",
           stats_hidden: (prev as Record<string, unknown>).stats_hidden ?? false,
         }),
+    screens: screens ?? (prev as Record<string, unknown>).screens,
     features: f.has("features_json") ? parseList(s(f, "features_json")) : (prev as Record<string, unknown>).features ?? [],
     icon: f.get("remove_icon") === "on" ? "" : icon ?? (prev as Record<string, string>).icon ?? "",
     faq: f.has("faq_json") ? parseFaq(s(f, "faq_json")) : (prev as Record<string, unknown>).faq ?? [],
